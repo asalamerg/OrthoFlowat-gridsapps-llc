@@ -1,0 +1,37 @@
+<?php
+
+return array(
+    'singular' => 'معرض اعمال',
+    'plural' => 'معارض الاعمال',
+    'portfolio_list' => 'قائمة معارض الاعمال',
+    'add_portfolio' => 'اضافة معرض اعمال',
+    'no_color' => 'لايوجد معارض الاعمال',
+    'fields' =>
+    array(
+        'id' => 'رقم المعرض',
+        'name' => 'اسم المعرض',
+        'title' => 'العنوان',
+        'submission_date' => 'تاريخ التقديم',
+        'start_date' => 'تاريخ البدء',
+        'status' => 'حالة',
+        'order' => 'طلب',
+        'website_link' => 'رابط الموقع',
+        'services' => 'خدمات',
+        'meta_keywords' => 'كلمات دلالية',
+        'meta_description' => 'كلمات دلالية',
+        'progress' => 'تقدم',
+        'completed' => 'مكتمل',
+        'client_name' => 'اسم العميل',
+        'text' => 'النص',
+        'image' => 'الصورة',
+        'no'          => 'لا ',
+        'yes'         => 'نعم ',
+        'enable'      => 'مفعل ',
+        'not_enable'  => 'غير مفعل',
+        'select' => 'اختر',
+        'action'      => 'العمليات',
+        'created_at'  => ' تاريخ الانشاء',
+        'updated_at'  => ' تاريخ التحديث',
+    ),
+    'print' => 'طباعة',
+);

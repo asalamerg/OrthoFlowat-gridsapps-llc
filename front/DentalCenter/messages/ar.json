@@ -1,0 +1,359 @@
+{
+  "nav": {
+    "home": "الرئيسية",
+    "services": "خدماتنا",
+    "doctors": "أطباؤنا",
+    "blog": "المدونة",
+    "about": "من نحن",
+    "contact": "اتصل بنا",
+    "bookNow": "احجز موعدك",
+    "myPortal": "بوابتي",
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج",
+    "orthoflow": "OrthoFlow",
+    "patientPortal": "بوابة المريض",
+    "portalDashboard": "لوحة التحكم",
+    "portalJourney": "رحلة العلاج",
+    "portalProgress": "متابعة التقدم",
+    "portalAppointments": "المواعيد",
+    "portalRewards": "المكافآت",
+    "portalTreatmentPlan": "خطة العلاج",
+    "portalDocuments": "المستندات",
+    "portalDoctorTeam": "الفريق الطبي"
+  },
+  "hero": {
+    "tagline": "ابتسامتك، شغفنا",
+    "headline": "رعاية أسنان عالمية المستوى في قلب فلسطين",
+    "subheadline": "علاجات متطورة، أطباء ذوو خبرة، وفريق مخصص لابتسامتك المثالية.",
+    "cta": "احجز موعدك الآن",
+    "ctaSecondary": "استعرض خدماتنا",
+    "stats": {
+      "patients": "مريض سعيد",
+      "doctors": "طبيب متخصص",
+      "experience": "سنة من التميز",
+      "services": "خدمة طبية"
+    }
+  },
+  "services": {
+    "title": "خدماتنا",
+    "subtitle": "رعاية أسنان شاملة تناسب احتياجاتك",
+    "viewAll": "عرض جميع الخدمات",
+    "bookNow": "احجز الآن",
+    "duration": "المدة",
+    "startingFrom": "يبدأ من",
+    "learnMore": "اعرف المزيد"
+  },
+  "doctors": {
+    "title": "تعرف على أطبائنا",
+    "subtitle": "متخصصون ذوو خبرة ملتزمون بصحة أسنانك",
+    "viewAll": "عرض جميع الأطباء",
+    "bookWith": "احجز مع د.",
+    "experience": "سنوات خبرة",
+    "specialty": "التخصص"
+  },
+  "testimonials": {
+    "title": "ماذا يقول مرضانا",
+    "subtitle": "قصص حقيقية من مرضانا الراضين"
+  },
+  "beforeAfter": {
+    "title": "قبل وبعد",
+    "subtitle": "نتائج حقيقية من مرضى حقيقيين",
+    "before": "قبل",
+    "after": "بعد"
+  },
+  "booking": {
+    "title": "احجز موعدك",
+    "subtitle": "اختر الخدمة والطبيب والوقت المناسب",
+    "steps": {
+      "service": "اختر الخدمة",
+      "doctor": "اختر الطبيب",
+      "datetime": "حدد التاريخ والوقت",
+      "details": "بياناتك",
+      "confirm": "تأكيد"
+    },
+    "selectService": "اختر خدمة",
+    "selectDoctor": "اختر طبيباً",
+    "anyDoctor": "أي طبيب متاح",
+    "selectDate": "اختر تاريخاً",
+    "selectTime": "اختر وقتاً",
+    "noSlots": "لا توجد مواعيد متاحة لهذا اليوم",
+    "yourName": "الاسم الكامل",
+    "yourPhone": "رقم الهاتف",
+    "yourEmail": "البريد الإلكتروني (اختياري)",
+    "notes": "ملاحظات إضافية",
+    "notesPlaceholder": "أي طلبات خاصة أو ملاحظات طبية...",
+    "confirmBooking": "تأكيد الحجز",
+    "success": {
+      "title": "تم تأكيد موعدك!",
+      "message": "تم حجز موعدك. ستصلك رسالة واتساب للتأكيد قريباً.",
+      "reference": "رقم الحجز",
+      "addCalendar": "أضف للتقويم",
+      "bookAnother": "احجز موعداً آخر"
+    },
+    "errors": {
+      "slotTaken": "هذا الموعد لم يعد متاحاً. يرجى اختيار وقت آخر.",
+      "required": "هذا الحقل مطلوب",
+      "invalidPhone": "يرجى إدخال رقم هاتف صحيح"
+    }
+  },
+  "portal": {
+    "dashboard": "لوحة التحكم",
+    "appointments": "المواعيد",
+    "invoices": "الفواتير",
+    "rewards": "المكافآت",
+    "profile": "ملفي الشخصي",
+    "upcomingAppointments": "المواعيد القادمة",
+    "recentInvoices": "الفواتير الأخيرة",
+    "outstandingBalance": "الرصيد المستحق",
+    "totalPoints": "إجمالي النقاط",
+    "noAppointments": "لا توجد مواعيد قادمة",
+    "bookNow": "احجز موعداً",
+    "download": "تحميل PDF",
+    "reschedule": "إعادة الجدولة",
+    "status": {
+      "pending": "في الانتظار",
+      "confirmed": "مؤكد",
+      "completed": "مكتمل",
+      "cancelled": "ملغي",
+      "no_show": "لم يحضر",
+      "rescheduled": "أعيد جدولته"
+    },
+    "invoiceStatus": {
+      "draft": "مسودة",
+      "issued": "صادرة",
+      "partially_paid": "مدفوعة جزئياً",
+      "paid": "مدفوعة",
+      "cancelled": "ملغاة"
+    },
+    "points": {
+      "balance": "رصيدك",
+      "earned": "المكتسب الإجمالي",
+      "redeemed": "المستبدل الإجمالي"
+    }
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "loginSubtitle": "ادخل على مواعيدك وفواتيرك ونقاط مكافآتك",
+    "phoneOrEmail": "رقم الهاتف أو البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "loginBtn": "دخول",
+    "noAccount": "ليس لديك حساب؟",
+    "register": "إنشاء حساب",
+    "registerTitle": "إنشاء حساب جديد",
+    "name": "الاسم الكامل",
+    "phone": "رقم الهاتف",
+    "email": "البريد الإلكتروني (اختياري)",
+    "createAccount": "إنشاء الحساب",
+    "haveAccount": "لديك حساب بالفعل؟"
+  },
+  "common": {
+    "loading": "جاري التحميل...",
+    "error": "حدث خطأ ما. يرجى المحاولة مجدداً.",
+    "retry": "إعادة المحاولة",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "close": "إغلاق",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "viewAll": "عرض الكل",
+    "readMore": "اقرأ المزيد",
+    "currency": "₪",
+    "minutes": "دقيقة",
+    "from": "من"
+  },
+  "contact": {
+    "title": "تواصل معنا",
+    "subtitle": "نحن هنا للمساعدة. تواصل معنا في أي وقت.",
+    "name": "اسمك",
+    "email": "البريد الإلكتروني",
+    "phone": "رقم الهاتف",
+    "message": "رسالتك",
+    "send": "إرسال الرسالة",
+    "success": "تم إرسال رسالتك. سنتواصل معك قريباً.",
+    "address": "العنوان",
+    "workingHours": "ساعات العمل",
+    "sunThu": "الأحد – الخميس",
+    "whatsapp": "تواصل عبر واتساب"
+  },
+  "footer": {
+    "rights": "جميع الحقوق محفوظة",
+    "privacy": "سياسة الخصوصية",
+    "terms": "شروط الاستخدام"
+  },
+  "orthoflow": {
+    "brand": "OrthoFlow",
+    "tagline": "رعاية تقويم أسنان بمعايير جديدة.",
+    "nav": {
+      "portal": "بوابة المريض",
+      "dashboard": "لوحة التحكم",
+      "journey": "رحلة العلاج",
+      "progress": "متابعة التقدم",
+      "appointments": "المواعيد",
+      "rewards": "المكافآت",
+      "treatmentPlan": "خطة العلاج",
+      "documents": "المستندات",
+      "book": "المواعيد",
+      "doctor": "الفريق الطبي",
+      "mainSite": "مركز الأسنان"
+    },
+    "patient": {
+      "welcome": "أهلاً بعودتك",
+      "welcomeGuest": "أهلاً بعودتك، {name}",
+      "subtitle": "علاجك يسير كما يجب. إليك أهم ما يهمك اليوم.",
+      "progressLabel": "نسبة التقدم",
+      "stage": "المرحلة الحالية",
+      "stageName": "تعديل شهري — المجموعة 14 من 18",
+      "remainingStages": "المراحل المتبقية",
+      "estimatedCompletion": "الإنجاز المتوقع",
+      "estimatedCompletionValue": "~4 أشهر",
+      "nextVisit": "الزيارة القادمة",
+      "appointments": "المواعيد القادمة",
+      "aiPreview": "معاينة الابتسامة بالذكاء الاصطناعي",
+      "aiPreviewHint": "النتيجة المتوقعة بعد سلسلة المحاذاة 18 — محدثة بآخر مسح لك.",
+      "beforeAfter": "تسجيل التقدم",
+      "before": "قبل",
+      "after": "محاكاة",
+      "milestones": "محطات العلاج",
+      "journeyTitle": "رحلة العلاج",
+      "journeySubtitle": "خارطة طريقك خطوة بخطوة من الاستشارة إلى النتيجة النهائية.",
+      "fullJourney": "المسار الكامل",
+      "livePreview": "معاينة مباشرة",
+      "treatmentPlan": "محاذاة شفافة · علاج شامل",
+      "guestName": "زائر",
+      "loginPrompt": "سجّل الدخول إلى بوابة المريض لعرض المواعيد والتقدم والنقاط من قاعدة بيانات العيادة.",
+      "loginCta": "فتح البوابة",
+      "quickActions": "إجراءات سريعة",
+      "actionBook": "احجز موعداً",
+      "actionJourney": "عرض الرحلة",
+      "actionPortal": "بوابة المريض",
+      "summaryTitle": "ملخص العلاج",
+      "liveDataBadge": "متصل بسجلك",
+      "stageLive": "{completed} من {total} زيارات مكتملة",
+      "noUpcoming": "لا زيارة قادمة",
+      "noUpcomingList": "لا مواعيد قادمة بعد. احجز موعدك التالي من OrthoFlow.",
+      "viewAllPortal": "عرض الكل",
+      "visitDefault": "موعد",
+      "liveStats": {
+        "appointments": "إجمالي الزيارات",
+        "completed": "مكتمل",
+        "points": "نقاط المكافآت"
+      },
+      "stats": {
+        "aligners": "قوالب مرتدية",
+        "compliance": "الالتزام",
+        "daysLeft": "أيام متبقية تقريباً"
+      },
+      "milestoneCards": {
+        "title": "محطات العلاج",
+        "scan": {
+          "badge": "مكتمل",
+          "title": "مزامنة المسح الرقمي",
+          "body": "قياسات القوس رُفعت لخطة المحاذاة — التعديل الثاني مُطبَّق."
+        },
+        "aligner": {
+          "badge": "تم التسليم",
+          "title": "استلام المجموعة 14",
+          "body": "ارتدِ 22 ساعة يومياً. أدوات الجلُس مرفقة لضغط أفضل."
+        },
+        "ipr": {
+          "badge": "مجدول",
+          "title": "لمسة تخفيض داخل السن",
+          "body": "تخفيض 0.3 مم بين الأسنان مخطط في زيارتك في مايو."
+        },
+        "refinement": {
+          "badge": "ضمن الخطة",
+          "title": "اعتماد التعديل",
+          "body": "تحديثات ClinCheck مؤكدة — القالب التالي يُشحن خلال 48 ساعة."
+        }
+      }
+    },
+    "journey": {
+      "title": "رحلة علاجك",
+      "subtitle": "كل خطوة مُخططة ومرئية في خط زمني واحد واضح."
+    },
+    "booking": {
+      "title": "احجز موعداً",
+      "subtitle": "مواعيد حية من عيادتك — نفس محرك الحجز الرئيسي.",
+      "steps": {
+        "branch": "العيادة",
+        "treatment": "العلاج",
+        "doctor": "الطبيب",
+        "schedule": "الموعد",
+        "confirm": "تأكيد"
+      },
+      "branchTitle": "اختر العيادة",
+      "treatmentTitle": "اختر العلاج",
+      "doctorTitle": "اختر أخصائي التقويم",
+      "scheduleTitle": "اختر التاريخ والوقت",
+      "confirmTitle": "مراجعة وتأكيد",
+      "confirmBody": "سننشئ موعداً فعلياً في النظام. يمكنك إضافة ملاحظات للفريق السريري.",
+      "confirmSubmit": "تأكيد الحجز",
+      "booked": "تأكيد الحجز",
+      "bookedSuccess": "تم الحجز",
+      "bookedSuccessTitle": "تم حجز موعدك",
+      "bookedSuccessBody": "تم حفظ الموعد في تقويم العيادة. ستصلك تفاصيل التأكيد قريباً.",
+      "reference": "المرجع",
+      "clinicLabel": "العيادة",
+      "serviceLabel": "العلاج",
+      "doctorLabel": "الطبيب",
+      "whenLabel": "الموعد",
+      "yourName": "الاسم الكامل",
+      "yourPhone": "الهاتف",
+      "yourEmail": "البريد (اختياري)",
+      "notes": "ملاحظات للعيادة (اختياري)",
+      "backToPortal": "العودة إلى OrthoFlow",
+      "exit": "العودة للبوابة",
+      "pickTime": "الأوقات المتاحة",
+      "noBranches": "لا توجد فروع مضبوطة بعد. أضف الفروع من لوحة الإدارة.",
+      "noDoctors": "لا يوجد أطباء قابلون للحجز لهذه الخدمة. جرّب علاجاً آخر أو حدّث جداول الأطباء.",
+      "noSlots": "لا توجد أوقات متاحة في هذا اليوم لهذا الطبيب. اختر تاريخاً آخر.",
+      "availabilityError": "تعذر تحميل الأوقات (تحقق من التاريخ ومن أن الـ API يعمل). إذا استمر ذلك، شغّل OrthoFlow demo seeder لضبط جداول الأطباء.",
+      "slotTaken": "تم أخذ هذا الموعد للتو. اختر وقتاً آخر.",
+      "calendarMonth": "مايو 2026",
+      "calendarHint": "اختر يوماً متاحاً ثم الوقت المناسب.",
+      "weekdays": ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"]
+    },
+    "doctor": {
+      "title": "نظرة سريرية",
+      "subtitle": "صحة المجموعة، استخدام الكرسي، ومتابعات مدعومة بالذكاء الاصطناعي.",
+      "patientsActive": "علاجات نشطة",
+      "chairToday": "ساعات الكرسي اليوم",
+      "aiInsights": "توصيات الذكاء الاصطناعي",
+      "xrays": "المسح والتصوير",
+      "appointments": "جدول اليوم",
+      "analytics": "تحليلات الحالات",
+      "openCase": "فتح",
+      "analyticsHint": "بدايات الحالات والتعديلات وإزالة الأجهزة موزعة حسب يوم العيادة.",
+      "live": "مباشر",
+      "trackingTitle": "قائمة العلاج",
+      "trackingSubtitle": "سياق الكرسي للحالات النشطة — التقدم والخطوة التالية.",
+      "imagingTitle": "التصوير والمسح",
+      "imagingSubtitle": "مقطعي، بانوراما، وسلسلة داخل الفم — الإسناد وحالة القراءة.",
+      "viewStudy": "العارض",
+      "assignRead": "إسناد قراءة",
+      "caseProgress": "التقدم",
+      "nextAction": "التالي",
+      "loadError": "تعذر تحميل البيانات السريرية. تأكد من تشغيل الـ API وإعدادات CORS.",
+      "retry": "إعادة المحاولة",
+      "noCases": "لا حالات قادمة في نافذة الجدول.",
+      "noImaging": "لا زيارات مرتبطة بالخدمة في قائمة التصوير.",
+      "noSchedule": "لا مواعيد على تقويم اليوم بعد."
+    },
+    "timeline": {
+      "consultation": "الاستشارة",
+      "scans": "المسح والأشعة",
+      "planning": "تخطيط العلاج",
+      "fitting": "تركيب التقويم / المحاذاة",
+      "refinements": "التعديلات",
+      "retention": "الاحتفاظ",
+      "result": "النتيجة النهائية",
+      "statusDone": "مكتمل",
+      "statusCurrent": "الحالي",
+      "statusCompleted": "مكتمل",
+      "statusCurrentStage": "المرحلة الحالية"
+    }
+  }
+}

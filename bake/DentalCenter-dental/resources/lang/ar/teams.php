@@ -1,0 +1,36 @@
+<?php
+
+return array(
+    'singular' => 'الفريق',
+    'plural' => 'الفرق',
+    'team_list' => 'قائمة الفرق',
+    'add_team' => 'اضافة فريق',
+    'no_color' => 'لايوجد فرق',
+    'fields' =>
+        array(
+            'id' => 'رقم الفريق',
+            'name' => 'اسم الفريق',
+            'title' => 'العنوان',
+            'description' => 'الوصف',
+            'job' => 'وظيفة الفريق',
+            'image' => 'صورة',
+            'social_media_list' => 'قائمة وسائل التواصل الاجتماعي',
+            'phone' => 'هاتف',
+            'email' => 'بريد إلكتروني',
+            'bio' => 'نبذة عني',
+            'experience' => 'الخبرة',
+            'educations' => 'التعليم',
+            'honors_awards' => 'الجوائز والتكريمات',
+            'skills' => 'المهارات',
+            'specialties' => 'التخصصات',
+            'opening_times' => 'أوقات العمل',
+            'address' => 'العنوان',
+            'years_of_experience' => 'عدد سنوات الخبرة',
+            'years_of_experience_placeholder' => 'مثال: 10 سنوات',
+            'status' => 'الحالة',
+            'action' => 'العمليات',
+            'created_at' => ' تاريخ الانشاء',
+            'updated_at' => ' تاريخ التحديث',
+        ),
+    'print' => 'طباعة',
+);

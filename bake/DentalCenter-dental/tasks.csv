@@ -1,0 +1,64 @@
+Task ID,Task Title,Description,Assigned To,Status,Priority,Deadline,Dependencies
+PB-001,Architecture & Schema Design,Define JSON schema and database changes (sections_data column).,Alaa,In Progress,High,2026-02-03,None
+PB-002,Blade Component System Setup,Create folder structure and base Component class.,Hamza,Backlog,High,2026-02-03,None
+PB-003,Admin Builder UI - Main Layout,Scaffold the drag-and-drop page builder interface.,Hamza,Backlog,High,2026-02-03,None
+PB-004,Backend Storage Logic,Implement controller logic to save/load JSON section data.,Alaa,Backlog,High,2026-02-04,PB-001
+PB-005,Rendering Engine Core,Create PageController to parse JSON and render Blade components.,Alaa,Backlog,High,2026-02-04,PB-004
+PB-006,Section Config Generator,Build dynamic form system for section properties.,Hamza,Backlog,High,2026-02-04,PB-003
+PB-007,Section: About,Implement 'About' section component.,Alaa,Backlog,Medium,2026-02-05,PB-002
+PB-008,Section: Experience,Implement 'Experience' section component.,Alaa,Backlog,Medium,2026-02-05,PB-002
+PB-009,Section: Why Choose Us,Implement 'Why Choose Us' section component.,Alaa,Backlog,Medium,2026-02-05,PB-002
+PB-010,Section: Counter Success,Implement 'Counter Success' section component.,Alaa,Backlog,Medium,2026-02-05,PB-002
+PB-011,Section: Features,Implement 'Features' section component.,Hamza,Backlog,Medium,2026-02-05,PB-002
+PB-012,Section: Solutions,Implement 'Solutions' section component.,Hamza,Backlog,Medium,2026-02-05,PB-002
+PB-013,Section: Who We Are,Implement 'Who We Are' section component.,Hamza,Backlog,Medium,2026-02-05,PB-002
+PB-014,Section: Process,Implement 'Process' section component.,Hamza,Backlog,Medium,2026-02-05,PB-002
+PB-015,Section: Activities,Implement 'Activities' section component.,Alaa,Backlog,Medium,2026-02-06,PB-002
+PB-016,Section: Steps,Implement 'Steps' section component.,Alaa,Backlog,Medium,2026-02-06,PB-002
+PB-017,Section: Health Calculator,Implement 'Health Calculator' section component.,Alaa,Backlog,Medium,2026-02-06,PB-002
+PB-018,Section: Banner (Main),Implement 'Banner' section component.,Alaa,Backlog,Medium,2026-02-06,PB-002
+PB-019,Section: Banner Top,Implement 'Banner Top' section component.,Hamza,Backlog,Medium,2026-02-06,PB-002
+PB-020,Section: Banner Bottom,Implement 'Banner Bottom' section component.,Hamza,Backlog,Medium,2026-02-06,PB-002
+PB-021,Section: Speakers,Implement 'Speakers' section component.,Hamza,Backlog,Medium,2026-02-06,PB-002
+PB-022,Section: Floor Plan,Implement 'Floor Plan' section component.,Hamza,Backlog,Medium,2026-02-06,PB-002
+PB-023,Section: Plans,Implement 'Plans' section component.,Alaa,Backlog,Medium,2026-02-07,PB-002
+PB-024,Section: Agenda,Implement 'Agenda' section component.,Alaa,Backlog,Medium,2026-02-07,PB-002
+PB-025,Section: Sponsors,Implement 'Sponsors' section component.,Alaa,Backlog,Medium,2026-02-07,PB-002
+PB-026,Section: Benefits,Implement 'Benefits' section component.,Alaa,Backlog,Medium,2026-02-07,PB-002
+PB-027,Section: Awards,Implement 'Awards' section component.,Hamza,Backlog,Medium,2026-02-07,PB-002
+PB-028,Section: Future,Implement 'Future' section component.,Hamza,Backlog,Medium,2026-02-07,PB-002
+PB-029,Section: Attendees,Implement 'Attendees' section component.,Hamza,Backlog,Medium,2026-02-07,PB-002
+PB-030,Section: Branches,Implement 'Branches' section component.,Hamza,Backlog,Medium,2026-02-07,PB-002
+PB-031,Section: Teams,Implement 'Teams' section component.,Alaa,Backlog,Medium,2026-02-08,PB-002
+PB-032,Section: Charity,Implement 'Charity' section component.,Alaa,Backlog,Medium,2026-02-08,PB-002
+PB-033,Section: Media Center,Implement 'Media Center' section component.,Alaa,Backlog,Medium,2026-02-08,PB-002
+PB-034,Section: Video,Implement 'Video' section component.,Alaa,Backlog,Medium,2026-02-08,PB-002
+PB-035,Section: Governance Guides,Implement 'Governance Guides' section component.,Hamza,Backlog,Medium,2026-02-08,PB-002
+PB-036,Section: Terms,Implement 'Terms' section component.,Hamza,Backlog,Medium,2026-02-08,PB-002
+PB-037,Section: Privacy Policy,Implement 'Privacy Policy' section component.,Hamza,Backlog,Medium,2026-02-08,PB-002
+PB-038,Section: Reports,Implement 'Reports' section component.,Hamza,Backlog,Medium,2026-02-08,PB-002
+PB-039,Section: Care Center,Implement 'Care Center' section component.,Alaa,Backlog,Medium,2026-02-09,PB-002
+PB-040,Section: Mgmt Gallery,Implement 'Management Gallery' section component.,Alaa,Backlog,Medium,2026-02-09,PB-002
+PB-041,Section: Care Depts,Implement 'Care Departments' section component.,Alaa,Backlog,Medium,2026-02-09,PB-002
+PB-042,Section: Static Clinics,Implement 'Static Clinics' section component.,Alaa,Backlog,Medium,2026-02-09,PB-002
+PB-043,Section: Transport Clinics,Implement 'Transport Clinics' section component.,Hamza,Backlog,Medium,2026-02-09,PB-002
+PB-044,Section: Transactions,Implement 'Transactions' section component.,Hamza,Backlog,Medium,2026-02-09,PB-002
+PB-045,Section: Join Us,Implement 'Join Us' section component.,Hamza,Backlog,Medium,2026-02-09,PB-002
+PB-046,Section: News,Implement 'News' section component.,Hamza,Backlog,Medium,2026-02-09,PB-002
+PB-047,Section: Initiatives,Implement 'Initiatives' section component.,Alaa,Backlog,Medium,2026-02-10,PB-002
+PB-048,Section: CM Categories,Implement 'Content Management Categories' section.,Alaa,Backlog,Medium,2026-02-10,PB-002
+PB-049,Section: CM Services,Implement 'Content Management Services' section.,Alaa,Backlog,Medium,2026-02-10,PB-002
+PB-050,Section: CM Portfolios,Implement 'Content Management Portfolios' section.,Alaa,Backlog,Medium,2026-02-10,PB-002
+PB-051,Section: CM Blogs,Implement 'Content Management Blogs' section.,Hamza,Backlog,Medium,2026-02-10,PB-002
+PB-052,Section: CM FAQs,Implement 'Content Management FAQs' section.,Hamza,Backlog,Medium,2026-02-10,PB-002
+PB-053,Section: CM Jobs,Implement 'Content Management Jobs' section.,Hamza,Backlog,Medium,2026-02-10,PB-002
+PB-054,Section: CM Galleries,Implement 'Content Management Galleries' section.,Hamza,Backlog,Medium,2026-02-10,PB-002
+PB-055,Section: CM Contacts,Implement 'Content Management Contacts' section.,Alaa,Backlog,Medium,2026-02-11,PB-002
+PB-056,Section: CM Quotes,Implement 'Content Management Request Quotes' section.,Alaa,Backlog,Medium,2026-02-11,PB-002
+PB-057,Section: CM Testimonials,Implement 'Content Management Testimonials' section.,Alaa,Backlog,Medium,2026-02-11,PB-002
+PB-058,Section: CM Teams,Implement 'Content Management Teams' section.,Alaa,Backlog,Medium,2026-02-11,PB-002
+PB-059,Section: CM Partners,Implement 'Content Management Partners' section.,Hamza,Backlog,Medium,2026-02-11,PB-002
+PB-060,Section: CM Before/After,Implement 'Content Management Before/After' section.,Hamza,Backlog,Medium,2026-02-11,PB-002
+PB-061,Section: CM Sliders,Implement 'Content Management Sliders' section.,Hamza,Backlog,Medium,2026-02-11,PB-002
+PB-062,Validation & Security,Implement JSON inputs validation and security checks.,Alaa,Backlog,Critical,2026-02-12,PB-007|PB-061
+PB-063,Documentation & Polish,Final docs and UI cleanup.,Hamza,Backlog,Medium,2026-02-12,PB-007|PB-061

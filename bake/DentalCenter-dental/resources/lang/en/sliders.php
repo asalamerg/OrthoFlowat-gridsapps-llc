@@ -1,0 +1,35 @@
+<?php
+
+return array(
+    'singular' => 'Slider',
+    'plural' => 'Sliders',
+    'slider_list' => 'Slider list',
+    'add_slider' => 'Add Slider',
+    'no_color' => ' No Slider',
+    'fields' =>
+        array(
+            'id' => 'Id',
+            'image' => 'Image',
+            'image2' => 'image2',
+            'background' => 'Background image',
+            'title' => 'Title',
+            'description' => 'Description',
+            'icon' => 'Icon',
+            'link' => 'Link',
+            'short_description' => 'Short Description',
+            'order' => 'Order',
+            'status' => 'status',
+            'tags' => 'Tags',
+            'meta_keywords' => 'Meta keywords',
+            'meta_description' => 'Meta description',
+            'no' => 'No',
+            'yes' => 'Yes',
+            'enable' => 'Enable',
+            'not_enable' => 'Not Enable',
+            'select' => 'Select',
+            'action' => 'Action',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+        ),
+    'print' => 'Print',
+);

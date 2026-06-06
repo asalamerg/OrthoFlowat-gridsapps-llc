@@ -1,0 +1,38 @@
+<?php
+
+return array(
+    'singular' => 'Lessons Content',
+    'plural' => 'Lessons Contents',
+    'blog_list' => 'Lessons Content list',
+    'add_speak_language' => 'Add Lessons Content',
+    'no_color' => ' No Lessons Content',
+    'fields' =>
+        array(
+            'id' => 'Id',
+            'image' => 'Image',
+	    'is_paid'=>"Is Paid",
+            'title' => 'Title',
+            'description' => 'Description',
+            'short_description' => 'Short Description',
+            'gallery' => 'Gallery',
+            'features' => 'Features',
+            'main_lesson' => 'Main Lesson',
+            'order' => 'Order',
+            'publish_date' => 'Publish date',
+            'status' => 'status',
+            'category' => 'Category',
+            'main_lesson_id' => 'Main Lesson',
+            'tags' => 'Tags',
+            'meta_keywords' => 'Meta keywords',
+            'meta_description' => 'Meta description',
+             'no' => 'No',
+             'yes' => 'Yes',
+             'enable' => 'Enable',
+             'not_enable' => 'Not Enable',
+            'select' => 'Select',
+            'action' => 'Action',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+        ),
+        'print' => 'Print',
+);

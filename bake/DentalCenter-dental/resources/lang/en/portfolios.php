@@ -1,0 +1,37 @@
+<?php
+
+return array(
+    'singular' => 'Portfolio',
+    'plural' => 'Portfolios',
+    'portfolio_list' => 'Portfolio list',
+    'add_portfolio' => 'Add portfolio',
+    'no_color' => ' No portfolio',
+    'fields' =>
+        array(
+            'id' => 'Id',
+            'name' => 'Name',
+            'title' => 'Title',
+            'submission_date' => 'Submission date',
+            'start_date' => 'Start date',
+            'status' => 'Status',
+            'order' => 'Order',
+            'website_link' => 'Website link',
+            'services' => 'Services',
+            'meta_keywords' => 'Meta keywords', 
+            'meta_description' => 'Meta description', 
+            'progress' => 'Progress', 
+            'completed' => 'Completed',  
+            'client_name' => 'Client name', 
+            'text' => 'Text', 
+            'image' => 'Image', 
+             'no' => 'No',
+             'yes' => 'Yes',
+             'enable' => 'Enable',
+             'not_enable' => 'Not Enable',
+            'select' => 'Select',  
+            'action' => 'Action',  
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+        ),
+        'print' => 'Print',
+);

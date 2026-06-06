@@ -1,0 +1,35 @@
+<?php
+
+return array(
+    'singular' => 'شريط التنقل',
+    'plural' => 'شرائط التنقل',
+    'slider_list' => 'قائمة شرائط التنقل',
+    'add_slider' => 'اضافة شريط تنقل',
+    'no_color' => ' لايوجد شرائط التنقل',
+    'fields' =>
+    array(
+        'id' => 'رقم شريط التنقل',
+        'image' => 'صورة',
+        'image2' => 'صورة 2',
+        'background' => 'الصورة الخلفية',
+        'title' => 'العنوان',
+        'description' => 'الوصف',
+        'icon' => 'أيقونة',
+        'link' => 'الوصلة',
+        'short_description' => 'الوصف قصير',
+        'order' => 'الطلب',
+        'status' => 'الحالة',
+        'tags' => 'العلامات',
+        'meta_keywords'   => 'كلمات دلالية',
+        'meta_description' => ' الوصف الدلالية',
+        'no'          => 'لا ',
+        'yes'         => 'نعم ',
+        'enable'      => 'مفعل ',
+        'not_enable'  => 'غير مفعل',
+        'select' => 'اختر',
+        'action'            => 'العمليات',
+        'created_at'        => ' تاريخ الانشاء',
+        'updated_at'        => ' تاريخ التحديث',
+    ),
+    'print' => 'طباعة',
+);

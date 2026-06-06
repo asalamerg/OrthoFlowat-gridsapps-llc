@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /patient-portal/
+Disallow: /api/
+Sitemap: https://dentalcenter.com/sitemap.xml

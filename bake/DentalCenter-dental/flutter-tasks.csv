@@ -1,0 +1,59 @@
+Task Title,Description,Assigned To,Status,Priority,Deadline,Dependencies
+Flutter App Architecture,Setup Flutter project - base PageWidget and JSON parser.,Mahmoud,Backlog,High,2026-02-03,None
+Flutter API Service,Implement service to fetch page JSON from API.,Ahmed,Backlog,High,2026-02-04,Flutter App Architecture
+Flutter Section: About,Build 'About' widget.,Mahmoud,Backlog,Medium,2026-02-05,Flutter App Architecture
+Flutter Section: Experience,Build 'Experience' widget.,Ahmed,Backlog,Medium,2026-02-05,Flutter App Architecture
+Flutter Section: Why Choose Us,Build 'Why Choose Us' widget.,Mahmoud,Backlog,Medium,2026-02-05,Flutter App Architecture
+Flutter Section: Counter Success,Build 'Counter Success' widget.,Ahmed,Backlog,Medium,2026-02-05,Flutter App Architecture
+Flutter Section: Features,Build 'Features' widget.,Mahmoud,Backlog,Medium,2026-02-05,Flutter App Architecture
+Flutter Section: Solutions,Build 'Solutions' widget.,Ahmed,Backlog,Medium,2026-02-05,Flutter App Architecture
+Flutter Section: Who We Are,Build 'Who We Are' widget.,Mahmoud,Backlog,Medium,2026-02-05,Flutter App Architecture
+Flutter Section: Process,Build 'Process' widget.,Ahmed,Backlog,Medium,2026-02-05,Flutter App Architecture
+Flutter Section: Activities,Build 'Activities' widget.,Mahmoud,Backlog,Medium,2026-02-06,Flutter App Architecture
+Flutter Section: Steps,Build 'Steps' widget.,Ahmed,Backlog,Medium,2026-02-06,Flutter App Architecture
+Flutter Section: Health Calculator,Build 'Health Calculator' widget.,Mahmoud,Backlog,Medium,2026-02-06,Flutter App Architecture
+Flutter Section: Banner (Main),Build 'Banner' widget.,Ahmed,Backlog,Medium,2026-02-06,Flutter App Architecture
+Flutter Section: Banner Top,Build 'Banner Top' widget.,Mahmoud,Backlog,Medium,2026-02-06,Flutter App Architecture
+Flutter Section: Banner Bottom,Build 'Banner Bottom' widget.,Ahmed,Backlog,Medium,2026-02-06,Flutter App Architecture
+Flutter Section: Speakers,Build 'Speakers' widget.,Mahmoud,Backlog,Medium,2026-02-06,Flutter App Architecture
+Flutter Section: Floor Plan,Build 'Floor Plan' widget.,Ahmed,Backlog,Medium,2026-02-06,Flutter App Architecture
+Flutter Section: Plans,Build 'Plans' widget.,Mahmoud,Backlog,Medium,2026-02-07,Flutter App Architecture
+Flutter Section: Agenda,Build 'Agenda' widget.,Ahmed,Backlog,Medium,2026-02-07,Flutter App Architecture
+Flutter Section: Sponsors,Build 'Sponsors' widget.,Mahmoud,Backlog,Medium,2026-02-07,Flutter App Architecture
+Flutter Section: Benefits,Build 'Benefits' widget.,Ahmed,Backlog,Medium,2026-02-07,Flutter App Architecture
+Flutter Section: Awards,Build 'Awards' widget.,Mahmoud,Backlog,Medium,2026-02-07,Flutter App Architecture
+Flutter Section: Future,Build 'Future' widget.,Ahmed,Backlog,Medium,2026-02-07,Flutter App Architecture
+Flutter Section: Attendees,Build 'Attendees' widget.,Mahmoud,Backlog,Medium,2026-02-07,Flutter App Architecture
+Flutter Section: Branches,Build 'Branches' widget.,Ahmed,Backlog,Medium,2026-02-07,Flutter App Architecture
+Flutter Section: Teams,Build 'Teams' widget.,Mahmoud,Backlog,Medium,2026-02-08,Flutter App Architecture
+Flutter Section: Charity,Build 'Charity' widget.,Ahmed,Backlog,Medium,2026-02-08,Flutter App Architecture
+Flutter Section: Media Center,Build 'Media Center' widget.,Mahmoud,Backlog,Medium,2026-02-08,Flutter App Architecture
+Flutter Section: Video,Build 'Video' widget.,Ahmed,Backlog,Medium,2026-02-08,Flutter App Architecture
+Flutter Section: Governance Guides,Build 'Governance Guides' widget.,Mahmoud,Backlog,Medium,2026-02-08,Flutter App Architecture
+Flutter Section: Terms,Build 'Terms' widget.,Ahmed,Backlog,Medium,2026-02-08,Flutter App Architecture
+Flutter Section: Privacy Policy,Build 'Privacy Policy' widget.,Mahmoud,Backlog,Medium,2026-02-08,Flutter App Architecture
+Flutter Section: Reports,Build 'Reports' widget.,Ahmed,Backlog,Medium,2026-02-08,Flutter App Architecture
+Flutter Section: Care Center,Build 'Care Center' widget.,Mahmoud,Backlog,Medium,2026-02-09,Flutter App Architecture
+Flutter Section: Mgmt Gallery,Build 'Management Gallery' widget.,Ahmed,Backlog,Medium,2026-02-09,Flutter App Architecture
+Flutter Section: Care Depts,Build 'Care Departments' widget.,Mahmoud,Backlog,Medium,2026-02-09,Flutter App Architecture
+Flutter Section: Static Clinics,Build 'Static Clinics' widget.,Ahmed,Backlog,Medium,2026-02-09,Flutter App Architecture
+Flutter Section: Transport Clinics,Build 'Transport Clinics' widget.,Mahmoud,Backlog,Medium,2026-02-09,Flutter App Architecture
+Flutter Section: Transactions,Build 'Transactions' widget.,Ahmed,Backlog,Medium,2026-02-09,Flutter App Architecture
+Flutter Section: Join Us,Build 'Join Us' widget.,Mahmoud,Backlog,Medium,2026-02-09,Flutter App Architecture
+Flutter Section: News,Build 'News' widget.,Ahmed,Backlog,Medium,2026-02-09,Flutter App Architecture
+Flutter Section: Initiatives,Build 'Initiatives' widget.,Mahmoud,Backlog,Medium,2026-02-10,Flutter App Architecture
+Flutter Section: CM Categories,Build 'CM Categories' widget.,Ahmed,Backlog,Medium,2026-02-10,Flutter App Architecture
+Flutter Section: CM Services,Build 'CM Services' widget.,Mahmoud,Backlog,Medium,2026-02-10,Flutter App Architecture
+Flutter Section: CM Portfolios,Build 'CM Portfolios' widget.,Ahmed,Backlog,Medium,2026-02-10,Flutter App Architecture
+Flutter Section: CM Blogs,Build 'CM Blogs' widget.,Mahmoud,Backlog,Medium,2026-02-10,Flutter App Architecture
+Flutter Section: CM FAQs,Build 'CM FAQs' widget.,Ahmed,Backlog,Medium,2026-02-10,Flutter App Architecture
+Flutter Section: CM Jobs,Build 'CM Jobs' widget.,Mahmoud,Backlog,Medium,2026-02-10,Flutter App Architecture
+Flutter Section: CM Galleries,Build 'CM Galleries' widget.,Ahmed,Backlog,Medium,2026-02-10,Flutter App Architecture
+Flutter Section: CM Contacts,Build 'CM Contacts' widget.,Mahmoud,Backlog,Medium,2026-02-11,Flutter App Architecture
+Flutter Section: CM Quotes,Build 'CM Request Quotes' widget.,Ahmed,Backlog,Medium,2026-02-11,Flutter App Architecture
+Flutter Section: CM Testimonials,Build 'CM Testimonials' widget.,Mahmoud,Backlog,Medium,2026-02-11,Flutter App Architecture
+Flutter Section: CM Teams,Build 'CM Teams' widget.,Ahmed,Backlog,Medium,2026-02-11,Flutter App Architecture
+Flutter Section: CM Partners,Build 'CM Partners' widget.,Mahmoud,Backlog,Medium,2026-02-11,Flutter App Architecture
+Flutter Section: CM Before/After,Build 'CM Before/After' widget.,Ahmed,Backlog,Medium,2026-02-11,Flutter App Architecture
+Flutter Section: CM Sliders,Build 'CM Sliders' widget.,Mahmoud,Backlog,Medium,2026-02-11,Flutter App Architecture
+Flutter Polish & Testing,Final UI review and integration testing.,Ahmed,Backlog,Medium,2026-02-12,All Flutter Sections

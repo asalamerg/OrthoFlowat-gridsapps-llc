@@ -1,0 +1,37 @@
+<?php
+
+return array(
+    'singular' => 'Training Your Eye',
+    'plural' => 'Training Your Eyes',
+    'training_your_eye_list' => 'Training Your Eye list',
+    'add_training_your_eye' => 'Add Training Your Eye',
+    'no_color' => ' No Training Your Eye',
+    'fields' =>
+        array(
+            'id' => 'Id',
+            'image' => 'Image',
+            'title' => 'Title',
+            'type' => 'Type Reading',
+            'description' => 'Description',
+            'short_description' => 'Short Description',
+            'gallery' => 'Gallery',
+            'features' => 'Features',
+            'order' => 'Order',
+            'publish_date' => 'Publish date',
+            'status' => 'status',
+            'category' => 'Category',
+            'tags' => 'Tags',
+            'meta_keywords' => 'Meta keywords',
+            'direction' => 'Content Direction',
+            'meta_description' => 'Meta description',
+             'no' => 'No',
+             'yes' => 'Yes',
+             'enable' => 'Enable',
+             'not_enable' => 'Not Enable',
+            'select' => 'Select',
+            'action' => 'Action',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+        ),
+        'print' => 'Print',
+);

@@ -1,0 +1,359 @@
+{
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "doctors": "Doctors",
+    "blog": "Blog",
+    "about": "About",
+    "contact": "Contact",
+    "bookNow": "Book Appointment",
+    "myPortal": "My Portal",
+    "login": "Login",
+    "logout": "Logout",
+    "orthoflow": "OrthoFlow",
+    "patientPortal": "Patient Portal",
+    "portalDashboard": "Dashboard",
+    "portalJourney": "Treatment Journey",
+    "portalProgress": "Progress Tracker",
+    "portalAppointments": "Appointments",
+    "portalRewards": "Rewards",
+    "portalTreatmentPlan": "Treatment Plan",
+    "portalDocuments": "Documents",
+    "portalDoctorTeam": "Doctor Team"
+  },
+  "hero": {
+    "tagline": "Your Smile, Our Passion",
+    "headline": "World-Class Dental Care in the Heart of Palestine",
+    "subheadline": "Advanced treatments, experienced doctors, and a caring team dedicated to your perfect smile.",
+    "cta": "Book Your Appointment",
+    "ctaSecondary": "Explore Services",
+    "stats": {
+      "patients": "Happy Patients",
+      "doctors": "Expert Doctors",
+      "experience": "Years of Excellence",
+      "services": "Dental Services"
+    }
+  },
+  "services": {
+    "title": "Our Services",
+    "subtitle": "Comprehensive dental care tailored to your needs",
+    "viewAll": "View All Services",
+    "bookNow": "Book Now",
+    "duration": "Duration",
+    "startingFrom": "Starting from",
+    "learnMore": "Learn More"
+  },
+  "doctors": {
+    "title": "Meet Our Doctors",
+    "subtitle": "Experienced specialists committed to your oral health",
+    "viewAll": "View All Doctors",
+    "bookWith": "Book with Dr.",
+    "experience": "years experience",
+    "specialty": "Specialty"
+  },
+  "testimonials": {
+    "title": "What Our Patients Say",
+    "subtitle": "Real stories from our satisfied patients"
+  },
+  "beforeAfter": {
+    "title": "Before & After",
+    "subtitle": "Real results from real patients",
+    "before": "Before",
+    "after": "After"
+  },
+  "booking": {
+    "title": "Book Your Appointment",
+    "subtitle": "Choose your service, doctor, and preferred time",
+    "steps": {
+      "service": "Select Service",
+      "doctor": "Choose Doctor",
+      "datetime": "Pick Date & Time",
+      "details": "Your Details",
+      "confirm": "Confirm"
+    },
+    "selectService": "Select a service",
+    "selectDoctor": "Select a doctor",
+    "anyDoctor": "Any available doctor",
+    "selectDate": "Select a date",
+    "selectTime": "Select a time",
+    "noSlots": "No available slots for this day",
+    "yourName": "Full Name",
+    "yourPhone": "Phone Number",
+    "yourEmail": "Email Address (optional)",
+    "notes": "Additional Notes",
+    "notesPlaceholder": "Any special requests or medical notes...",
+    "confirmBooking": "Confirm Booking",
+    "success": {
+      "title": "Appointment Confirmed!",
+      "message": "Your appointment has been booked. You will receive a WhatsApp confirmation shortly.",
+      "reference": "Booking Reference",
+      "addCalendar": "Add to Calendar",
+      "bookAnother": "Book Another"
+    },
+    "errors": {
+      "slotTaken": "This slot is no longer available. Please choose another time.",
+      "required": "This field is required",
+      "invalidPhone": "Please enter a valid phone number"
+    }
+  },
+  "portal": {
+    "dashboard": "Dashboard",
+    "appointments": "Appointments",
+    "invoices": "Invoices",
+    "rewards": "Rewards",
+    "profile": "My Profile",
+    "upcomingAppointments": "Upcoming Appointments",
+    "recentInvoices": "Recent Invoices",
+    "outstandingBalance": "Outstanding Balance",
+    "totalPoints": "Total Points",
+    "noAppointments": "No upcoming appointments",
+    "bookNow": "Book an appointment",
+    "download": "Download PDF",
+    "reschedule": "Reschedule",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No Show",
+      "rescheduled": "Rescheduled"
+    },
+    "invoiceStatus": {
+      "draft": "Draft",
+      "issued": "Issued",
+      "partially_paid": "Partial",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "points": {
+      "balance": "Your Balance",
+      "earned": "Lifetime Earned",
+      "redeemed": "Total Redeemed"
+    }
+  },
+  "auth": {
+    "login": "Login to Your Account",
+    "loginSubtitle": "Access your appointments, invoices, and reward points",
+    "phoneOrEmail": "Phone or Email",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "loginBtn": "Login",
+    "noAccount": "Don't have an account?",
+    "register": "Register",
+    "registerTitle": "Create Your Account",
+    "name": "Full Name",
+    "phone": "Phone Number",
+    "email": "Email (optional)",
+    "createAccount": "Create Account",
+    "haveAccount": "Already have an account?"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong. Please try again.",
+    "retry": "Retry",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "viewAll": "View All",
+    "readMore": "Read More",
+    "currency": "ILS",
+    "minutes": "min",
+    "from": "From"
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "We're here to help. Reach out anytime.",
+    "name": "Your Name",
+    "email": "Email Address",
+    "phone": "Phone Number",
+    "message": "Message",
+    "send": "Send Message",
+    "success": "Your message has been sent. We'll get back to you shortly.",
+    "address": "Address",
+    "workingHours": "Working Hours",
+    "sunThu": "Sun – Thu",
+    "whatsapp": "WhatsApp Us"
+  },
+  "footer": {
+    "rights": "All rights reserved",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
+  "orthoflow": {
+    "brand": "OrthoFlow",
+    "tagline": "Orthodontic care, reimagined.",
+    "nav": {
+      "portal": "Patient Portal",
+      "dashboard": "Dashboard",
+      "journey": "Treatment Journey",
+      "progress": "Progress Tracker",
+      "appointments": "Appointments",
+      "rewards": "Rewards",
+      "treatmentPlan": "Treatment Plan",
+      "documents": "Documents",
+      "book": "Appointments",
+      "doctor": "Doctor Team",
+      "mainSite": "Dental Center"
+    },
+    "patient": {
+      "welcome": "Welcome back",
+      "welcomeGuest": "Welcome back, {name}",
+      "subtitle": "Your treatment is on track. Here is everything that matters today.",
+      "progressLabel": "Overall progress",
+      "stage": "Current treatment stage",
+      "stageName": "Monthly refinement — Set 14 of 18",
+      "remainingStages": "Remaining stages",
+      "estimatedCompletion": "Est. completion",
+      "estimatedCompletionValue": "~4 months",
+      "nextVisit": "Next visit",
+      "appointments": "Upcoming appointments",
+      "aiPreview": "AI smile preview",
+      "aiPreviewHint": "Projected outcome after aligner series 18 — refined with your latest scan.",
+      "beforeAfter": "Progress capture",
+      "before": "Before",
+      "after": "Simulated",
+      "milestones": "Treatment milestones",
+      "journeyTitle": "Treatment journey",
+      "journeySubtitle": "Your step-by-step roadmap from consultation to final result.",
+      "fullJourney": "Full journey",
+      "livePreview": "Live preview",
+      "treatmentPlan": "Invisalign-style · Comprehensive",
+      "guestName": "Guest",
+      "loginPrompt": "Sign in to your patient portal to load live appointments, progress, and rewards from the clinic database.",
+      "loginCta": "Open portal",
+      "quickActions": "Quick actions",
+      "actionBook": "Book appointment",
+      "actionJourney": "View journey",
+      "actionPortal": "Patient portal",
+      "summaryTitle": "Treatment summary",
+      "liveDataBadge": "Live from your chart",
+      "stageLive": "{completed} of {total} visits completed",
+      "noUpcoming": "No upcoming visit",
+      "noUpcomingList": "No upcoming appointments yet. Book your next visit from OrthoFlow.",
+      "viewAllPortal": "View all",
+      "visitDefault": "Appointment",
+      "liveStats": {
+        "appointments": "Total visits",
+        "completed": "Completed",
+        "points": "Reward points"
+      },
+      "stats": {
+        "aligners": "Aligners worn",
+        "compliance": "Compliance",
+        "daysLeft": "Est. days left"
+      },
+      "milestoneCards": {
+        "title": "Treatment milestones",
+        "scan": {
+          "badge": "Completed",
+          "title": "Digital scan synced",
+          "body": "Arch metrics uploaded to your aligner plan — refinement 2 applied."
+        },
+        "aligner": {
+          "badge": "Delivered",
+          "title": "Set 14 received",
+          "body": "Wear 22h daily. Chewies included for better seating."
+        },
+        "ipr": {
+          "badge": "Scheduled",
+          "title": "IPR touch-up",
+          "body": "0.3 mm interproximal reduction planned at your May visit."
+        },
+        "refinement": {
+          "badge": "On track",
+          "title": "Refinement approved",
+          "body": "ClinCheck updates locked — next tray ships in 48 hours."
+        }
+      }
+    },
+    "journey": {
+      "title": "Your treatment journey",
+      "subtitle": "Every step is mapped, measured, and visible in one calm timeline."
+    },
+    "booking": {
+      "title": "Book an appointment",
+      "subtitle": "Live availability from your clinic — same booking engine as the main site.",
+      "steps": {
+        "branch": "Clinic",
+        "treatment": "Treatment",
+        "doctor": "Doctor",
+        "schedule": "Schedule",
+        "confirm": "Confirm"
+      },
+      "branchTitle": "Choose a clinic",
+      "treatmentTitle": "Select a treatment",
+      "doctorTitle": "Select your orthodontist",
+      "scheduleTitle": "Pick date & time",
+      "confirmTitle": "Review & confirm",
+      "confirmBody": "We will create a real appointment in the system. You can add notes for the clinical team.",
+      "confirmSubmit": "Confirm booking",
+      "booked": "Confirm booking",
+      "bookedSuccess": "Appointment booked",
+      "bookedSuccessTitle": "You are booked",
+      "bookedSuccessBody": "Your slot is saved in the clinic calendar. You will receive confirmation details shortly.",
+      "reference": "Reference",
+      "clinicLabel": "Clinic",
+      "serviceLabel": "Treatment",
+      "doctorLabel": "Doctor",
+      "whenLabel": "When",
+      "yourName": "Full name",
+      "yourPhone": "Phone",
+      "yourEmail": "Email (optional)",
+      "notes": "Notes for the clinic (optional)",
+      "backToPortal": "Back to OrthoFlow",
+      "exit": "Back to portal",
+      "pickTime": "Available times",
+      "noBranches": "No branches are configured yet. Add branches in the admin panel.",
+      "noDoctors": "No bookable doctors for this service. Try another treatment or update doctor schedules.",
+      "noSlots": "No open slots on this day for this doctor. Pick another date.",
+      "availabilityError": "Could not load time slots (check the date and API). If this persists, run the OrthoFlow demo seeder so doctors have weekly schedules.",
+      "slotTaken": "That slot was just taken. Please choose another time.",
+      "calendarMonth": "May 2026",
+      "calendarHint": "Tap an available day, then choose a time slot.",
+      "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    },
+    "doctor": {
+      "title": "Clinical overview",
+      "subtitle": "Population health, chair utilization, and AI-assisted follow-ups.",
+      "patientsActive": "Active treatments",
+      "chairToday": "Chair hours today",
+      "aiInsights": "AI recommendations",
+      "xrays": "Scans & imaging",
+      "appointments": "Today’s schedule",
+      "analytics": "Case analytics",
+      "openCase": "Open",
+      "analyticsHint": "Case starts, refinements, and debonds normalized per clinical day.",
+      "live": "Live",
+      "trackingTitle": "Treatment queue",
+      "trackingSubtitle": "Chair-side context for active ortho cases — progress and next actions.",
+      "imagingTitle": "Imaging & scans",
+      "imagingSubtitle": "CBCT, panoramic, and intraoral series — assignment and read status.",
+      "viewStudy": "Viewer",
+      "assignRead": "Assign read",
+      "caseProgress": "Progress",
+      "nextAction": "Next",
+      "loadError": "Could not load clinical data. Check that the API is running and CORS is configured.",
+      "retry": "Retry",
+      "noCases": "No upcoming cases in the schedule window.",
+      "noImaging": "No service-linked visits in the imaging queue.",
+      "noSchedule": "No appointments on today’s calendar yet."
+    },
+    "timeline": {
+      "consultation": "Consultation",
+      "scans": "Scans & X-rays",
+      "planning": "Treatment planning",
+      "fitting": "Braces / aligners",
+      "refinements": "Refinements",
+      "retention": "Retention",
+      "result": "Final result",
+      "statusDone": "Done",
+      "statusCurrent": "Current",
+      "statusCompleted": "Completed",
+      "statusCurrentStage": "Current stage"
+    }
+  }
+}

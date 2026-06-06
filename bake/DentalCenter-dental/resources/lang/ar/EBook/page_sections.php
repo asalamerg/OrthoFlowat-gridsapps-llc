@@ -1,0 +1,58 @@
+<?php
+
+return [
+    'singular' => 'قسم الصفحة',
+    'plural' => 'أقسام الصفحة',
+    'page_section_list' => 'قائمة قسم الصفحة',
+    'add_page_section' => 'أضف قسم الصفحة',
+    'no_page_section' => ' لا يوجد قسم صفحة',
+    'choose_type' => 'اختر النوع',
+    'layout_1' => 'العرض 1',
+    'type' => [
+        'iframe' => 'فريم',
+        'game' => 'لعبة',
+        'video' => 'فيديو',
+        'audio' => 'صوتي',
+        'text' => 'النص فقط',
+        'image' => 'الصورة فقط',
+        'activity' => 'نشاط',
+        'quiz' => 'اختبار',
+        'big_image_with_audio' => 'صورة كبيرة مع الصوت',
+        'big_image_with_video' => 'صورة كبيرة مع الفيديو',
+        'big_image_with_activity' => 'صورة كبيرة مع النشاط',
+        'image_with_text' => 'صورة مع نص',
+        'speak_language_activity' => 'تحدث نشاط اللغة',
+
+        'big_image_with_video_audio' => 'Big Image With Video Audio',
+        'list_text_audio_video' => 'List Text Audio Video',
+
+    ],
+    'fields' => [
+        'id' => 'الرقم',
+        'name' => 'الاسم',
+        'title' => 'العنوان',
+        'description' => 'الوصف',
+        'speak_language_activity' => 'تحدث نشاط اللغة',
+        'layout' => 'العرض',
+        'reference' => 'مرجع',
+        'reference_link' => 'الرابط المرجعي',
+        'video_link' => 'رابط الفيديو',
+        'audio_link' => 'رابط الصوت',
+        'iframe' => 'iframe',
+        'quiz_id' => 'اختبار',
+        'photo_file' => 'ملف الصورة',
+        'photo' => 'الصورة',
+        'type' => 'النوع',
+        'font_name' => 'اسم الخط',
+        'font_url' => 'رابط الخط',
+        'sort' => 'الترتيب',
+        'image_direction' => 'اتجاه الصورة',
+
+        'is_active' => 'هل نشاط',
+        'action' => 'العمليات',
+        'created_at' => 'تم الانشاء',
+        'updated_at' => 'تم التحديث
+',
+    ],
+    'print' => 'طباعة',
+];

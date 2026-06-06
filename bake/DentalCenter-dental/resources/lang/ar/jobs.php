@@ -1,0 +1,36 @@
+<?php
+
+return array(
+    'singular' => 'وظيفة',
+    'plural' => 'وظائف',
+    'job_list' => 'قائمة الوظائف',
+    'add_job' => 'اضافة وظيفة',
+    'no_color' => 'لايوجد وظائف',
+    'fields' =>
+    array(
+        'id' => 'رقم صالة عرض',
+        'title' => 'العنوان',
+        'category' => 'الفئة',
+        'status' => 'الحالة',
+        'skills' => 'المهارات',
+        'description' => 'الوصف',
+        'photo' => 'الصورة',
+        'employment_status' => 'الحالة الوظيفية',
+        'full_time' => 'وقت كامل',
+        'part_time' => 'دوام جزئى',
+        'application_deadline' => 'آخر موعد للتسجيل',
+        'experience_in_years' => 'خبرة في سنوات',
+        'order' => 'الطلب',
+        'job_responsibilities' => 'مسؤوليات العمل',
+        'read_before_apply' => 'اقرأ قبل التقديم',
+        'educational_requirements' => 'المتطلبات التعليمية',
+        'experience_requirements' => 'متطلبات الخبرة',
+        'salary' => 'مرتب',
+        'job_location' => 'مكان العمل',
+        'email' => 'البريد الالكتروني',
+        'action'      => 'العمليات',
+        'created_at'  => ' تاريخ الانشاء',
+        'updated_at'  => ' تاريخ التحديث',
+    ),
+    'print' => 'طباعة',
+);

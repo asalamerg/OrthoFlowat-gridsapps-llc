@@ -1,0 +1,1184 @@
+{
+	"info": {
+		"_postman_id": "5bf158a5-96f4-4f9f-bd44-49c55b6a282c",
+		"name": "CMS",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "18550085"
+	},
+	"item": [
+		{
+			"name": "Pages",
+			"item": [
+				{
+					"name": "get all pages",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/pages"
+					},
+					"response": []
+				},
+				{
+					"name": "get page details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/pages/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Categories",
+			"item": [
+				{
+					"name": "get all categories",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/categories"
+					},
+					"response": []
+				},
+				{
+					"name": "get category details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/category/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Articles Categories",
+			"item": [
+				{
+					"name": "get all categories",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "http://accbcs.xyz/api/v1/articleCategories"
+					},
+					"response": []
+				},
+				{
+					"name": "get category details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "http://accbcs.xyz/api/v1/articleCategory/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Articles",
+			"item": [
+				{
+					"name": "get all articles",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "http://accbcs.xyz/api/v1/articles"
+					},
+					"response": []
+				},
+				{
+					"name": "get article details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "http://accbcs.xyz/api/v1/article/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Services",
+			"item": [
+				{
+					"name": "get all services",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/services"
+					},
+					"response": []
+				},
+				{
+					"name": "get services details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/service/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Portfolios",
+			"item": [
+				{
+					"name": "get all portfolios",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/portfolios"
+					},
+					"response": []
+				},
+				{
+					"name": "get portfolio details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/portfolio/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Faqs",
+			"item": [
+				{
+					"name": "get all faqs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/faqs"
+					},
+					"response": []
+				},
+				{
+					"name": "get faq details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/faq/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "job categories",
+			"item": [
+				{
+					"name": "get all job categories",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/jobCategories"
+					},
+					"response": []
+				},
+				{
+					"name": "get job category details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/jobCategory/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "jobs",
+			"item": [
+				{
+					"name": "get all jobs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://127.0.0.1:8000/api/v1/jobs"
+					},
+					"response": []
+				},
+				{
+					"name": "get job details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "https://laravada.com/api/v1/job/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Gallery Categories",
+			"item": [
+				{
+					"name": "get all gallery categories",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/galleryCategories"
+					},
+					"response": []
+				},
+				{
+					"name": "get gallery category details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/galleryCategory/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Galleries",
+			"item": [
+				{
+					"name": "get all galleries",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/galleries"
+					},
+					"response": []
+				},
+				{
+					"name": "get image details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "https://laravada.com/api/v1/gallery/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admins",
+			"item": [
+				{
+					"name": "get all admins",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/admins"
+					},
+					"response": []
+				},
+				{
+					"name": "get admin details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/admin/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Languages",
+			"item": [
+				{
+					"name": "get all languages",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/languages"
+					},
+					"response": []
+				},
+				{
+					"name": "get language details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/language/2"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "auth",
+					"item": [
+						{
+							"name": "user register",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "name",
+											"value": "Mohamed Esmail",
+											"type": "text"
+										},
+										{
+											"key": "email",
+											"value": "mohamed23@yahoo.com",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "12312345",
+											"type": "text"
+										}
+									]
+								},
+								"url": "http://accbcs.xyz/api/v1/user/register"
+							},
+							"response": []
+						},
+						{
+							"name": "user login",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": "mohamed23@yahoo.com",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "12312345",
+											"type": "text"
+										}
+									]
+								},
+								"url": "https://laravada.com/api/v1/user/login"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "get all users",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "https://laravada.com/api/v1/users"
+					},
+					"response": []
+				},
+				{
+					"name": "get user details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "http://accbcs.xyz/api/v1/user/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "event calendars",
+			"item": [
+				{
+					"name": "get all event calendars",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/eventCalendars"
+					},
+					"response": []
+				},
+				{
+					"name": "get event calendar details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://accbcs.xyz/api/v1/eventCalendar/1?",
+							"protocol": "http",
+							"host": [
+								"accbcs",
+								"xyz"
+							],
+							"path": [
+								"api",
+								"v1",
+								"eventCalendar",
+								"1"
+							],
+							"query": [
+								{
+									"key": "",
+									"value": null
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Events",
+			"item": [
+				{
+					"name": "Categories",
+					"item": [
+						{
+							"name": "get all categories",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": "http://127.0.0.1:8000/api/v1/eventsCategories"
+							},
+							"response": []
+						},
+						{
+							"name": "get category details",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": "https://laravada.com/api/v1/eventCategory/1"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "get all events",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://127.0.0.1:8000/api/v1/events"
+					},
+					"response": []
+				},
+				{
+					"name": "get event details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "https://laravada.com/api/v1/event/1"
+					},
+					"response": []
+				},
+				{
+					"name": "event booking",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": {
+								"token": "2|qdhFFGRmNlkTroWm1oQAA8VsWBJWFjftGVDXCe3x"
+							}
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "user_id",
+									"value": "1",
+									"type": "text"
+								},
+								{
+									"key": "event_id",
+									"value": "1",
+									"type": "text"
+								},
+								{
+									"key": "payment_method",
+									"value": "cache",
+									"type": "text"
+								},
+								{
+									"key": "payment_status",
+									"value": "success",
+									"type": "text"
+								}
+							]
+						},
+						"url": "http://accbcs.xyz/api/v1/event/booking"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Courses",
+			"item": [
+				{
+					"name": "Categories",
+					"item": [
+						{
+							"name": "get all categories",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": "http://127.0.0.1:8000/api/v1/coursesCategories"
+							},
+							"response": []
+						},
+						{
+							"name": "get category details",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": "http://accbcs.xyz/api/v1/CourseCategory/1"
+							},
+							"response": []
+						},
+						{
+							"name": "get course details",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": "http://accbcs.xyz/api/v1/course/1"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "get all courses",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://127.0.0.1:8000/api/v1/courses"
+					},
+					"response": []
+				},
+				{
+					"name": "booking course",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": {
+								"token": "2|qdhFFGRmNlkTroWm1oQAA8VsWBJWFjftGVDXCe3x"
+							}
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "user_id",
+									"value": "1",
+									"type": "text"
+								},
+								{
+									"key": "course_id",
+									"value": "1",
+									"type": "text"
+								},
+								{
+									"key": "payment_method",
+									"value": "cache",
+									"type": "text"
+								},
+								{
+									"key": "payment_status",
+									"value": "success",
+									"type": "text"
+								}
+							]
+						},
+						"url": "http://accbcs.xyz/api/v1/course/booking"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Products",
+			"item": [
+				{
+					"name": "Categories",
+					"item": [
+						{
+							"name": "get all categories",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": "http://127.0.0.1:8000/api/v1/productCategories"
+							},
+							"response": []
+						},
+						{
+							"name": "get category details",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": "http://accbcs.xyz/api/v1/productCategory/1"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "get all products",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/products"
+					},
+					"response": []
+				},
+				{
+					"name": "get product details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/product/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Shipping",
+			"item": [
+				{
+					"name": "get all shipping",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/shipping"
+					},
+					"response": []
+				},
+				{
+					"name": "get shipping details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/shipping/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Coupons",
+			"item": [
+				{
+					"name": "get all coupons",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/coupons"
+					},
+					"response": []
+				},
+				{
+					"name": "get coupon details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/coupon/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Donations",
+			"item": [
+				{
+					"name": "get all donations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/donations"
+					},
+					"response": []
+				},
+				{
+					"name": "get donation details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/donation/1"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Support Tickets",
+			"item": [
+				{
+					"name": "get all tickets",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://127.0.0.1:8000/api/v1/tickets"
+					},
+					"response": []
+				},
+				{
+					"name": "get ticket details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "https://laravada.com/api/v1/ticket/1"
+					},
+					"response": []
+				},
+				{
+					"name": "get open tickets",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://127.0.0.1:8000/api/v1/tickets/open"
+					},
+					"response": []
+				},
+				{
+					"name": "get close tickets",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/tickets/close"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Footer",
+			"item": [
+				{
+					"name": "usefullinks",
+					"item": [
+						{
+							"name": "get all links",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": "http://accbcs.xyz/api/v1/footer/useful-links"
+							},
+							"response": []
+						},
+						{
+							"name": "get link details",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": "http://accbcs.xyz/api/v1/footer/useful-link/2"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "footer data",
+					"item": [
+						{
+							"name": "get footer data",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": "http://accbcs.xyz/api/v1/footer/1"
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Teams",
+			"item": [
+				{
+					"name": "get All theams",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/theams"
+					},
+					"response": []
+				},
+				{
+					"name": "get theam details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/theam/theam two"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "settings",
+			"item": [
+				{
+					"name": "get setting data",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/settings"
+					},
+					"response": []
+				},
+				{
+					"name": "get setting details by key",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": "http://accbcs.xyz/api/v1/setting/DefaultTheme"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
