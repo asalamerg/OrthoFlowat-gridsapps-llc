@@ -61,6 +61,16 @@ return [
         'user_block' => 'User has been blocked.',
         'user_logout' => 'User successfully signed out',
         'You_cannot_delete_recoded_model' => 'You cannot delete this recoded now that is linked to anther model',
+        'registration_success' => 'Registration successful! Please check your email to activate your account.',
+        'activation_pending' => 'Your account is not yet activated. Please check your email for the activation link.',
+        'activation_rejected' => 'Your account has been rejected. Please contact support.',
+        'activation_success' => 'Your account has been activated successfully! You can now log in.',
+        'activation_resent' => 'A new activation link has been sent to your email.',
+        'already_activated' => 'Your account is already activated.',
+        'invalid_activation_token' => 'Invalid or expired activation link.',
+        'patient_not_found' => 'Patient not found.',
+        'activated_successfully' => 'Patient activated successfully.',
+        'rejected_successfully' => 'Patient rejected successfully.',
     ],
 
 

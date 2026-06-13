@@ -245,4 +245,62 @@ class PatientController extends Controller
             return redirect()->back();
         }
     }
+
+    /**
+     * Activate a pending patient
+     *
+     * @param $id
+     * @return RedirectResponse
+     */
+    public function activatePatient($id)
+    {
+        try {
+            $patient = Patient::find($id);
+            if (empty($patient)) {
+                Alert::error(trans('patients.plural'), __('lang.not_found'));
+                return redirect()->back();
+            }
+
+            if ($patient->isActive()) {
+                Alert::info(trans('patients.plural'), __('lang.already_activated'));
+                return redirect()->back();
+            }
+
+            $patient->activate();
+            Alert::success(trans('patients.plural'), __('lang.activated_successfully'));
+            return redirect()->back();
+        } catch (\Exception $exception) {
+            Alert::error(trans('patients.plural'), $exception->getMessage());
+            return redirect()->back();
+        }
+    }
+
+    /**
+     * Reject a pending patient
+     *
+     * @param $id
+     * @return RedirectResponse
+     */
+    public function rejectPatient($id)
+    {
+        try {
+            $patient = Patient::find($id);
+            if (empty($patient)) {
+                Alert::error(trans('patients.plural'), __('lang.not_found'));
+                return redirect()->back();
+            }
+
+            $patient->update([
+                'status'                     => 'rejected',
+                'activation_token'           => null,
+                'activation_token_expires_at' => null,
+            ]);
+
+            Alert::success(trans('patients.plural'), __('lang.rejected_successfully'));
+            return redirect()->back();
+        } catch (\Exception $exception) {
+            Alert::error(trans('patients.plural'), $exception->getMessage());
+            return redirect()->back();
+        }
+    }
 }

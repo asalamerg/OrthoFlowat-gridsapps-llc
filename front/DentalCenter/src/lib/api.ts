@@ -1,5 +1,11 @@
-import axios, { AxiosInstance, AxiosResponse } from "axios";
+import axios, { AxiosInstance, AxiosResponse, isAxiosError } from "axios";
 import Cookies from "js-cookie";
+
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    skipAuthRedirect?: boolean;
+  }
+}
 
 const isBrowser = typeof window !== "undefined";
 
@@ -13,7 +19,36 @@ const removeCookie = (key: string) => {
   Cookies.remove(key);
 };
 
-// ── Base config ───────────────────────────────────────────────────────────
+const PATIENT_TOKEN_KEY = "patient_token";
+const PATIENT_DATA_KEY = "patient_data";
+
+const clearPatientSession = () => {
+  removeCookie(PATIENT_TOKEN_KEY);
+  removeCookie(PATIENT_DATA_KEY);
+  if (isBrowser) {
+    Cookies.remove(PATIENT_TOKEN_KEY, { path: "/" });
+    Cookies.remove(PATIENT_DATA_KEY, { path: "/" });
+  }
+};
+
+const shouldSkipAuthRedirect = (config?: { url?: string; skipAuthRedirect?: boolean }) => {
+  if (config?.skipAuthRedirect) return true;
+  const url = config?.url ?? "";
+  // Never redirect on auth endpoints (failed login must show an error, not reload).
+  if (url.includes("/patient/auth/")) return true;
+  return (
+    url.includes("/patient/booking/submit") ||
+    url.includes("/patient/booking/check-slot") ||
+    url.includes("/patient/booking/attempt") ||
+    url.includes("/patient/appointments/book")
+  );
+};
+
+const isPortalLoginPath = () => {
+  if (!isBrowser) return false;
+  const path = window.location.pathname.replace(/\/$/, "");
+  return path === "/patient-portal" || path === "/ar/patient-portal";
+};
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
 
 const api: AxiosInstance = axios.create({
@@ -46,10 +81,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      removeCookie("patient_token");
-      if (isBrowser) {
-        window.location.href = "/patient-portal/login";
+    if (error.response?.status === 401 && !shouldSkipAuthRedirect(error.config)) {
+      const hadSession = !!readCookie(PATIENT_TOKEN_KEY);
+      clearPatientSession();
+      // Only force redirect when an existing session expired — not during login attempts.
+      if (isBrowser && hadSession && !isPortalLoginPath()) {
+        const locale = readCookie("NEXT_LOCALE");
+        const prefix = locale === "ar" ? "/ar" : "";
+        window.location.href = `${prefix}/patient-portal`;
       }
     }
     return Promise.reject(error);
@@ -239,15 +278,20 @@ export const getAvailability = (params: {
   date: string; // YYYY-MM-DD
 }) => api.get("/patient/booking/availability", { params });
 
+export const getAvailableDates = (params: {
+  resource_type: "doctor" | "consultant";
+  resource_id: number;
+}) => api.get("/patient/booking/available-dates", { params });
+
 export const checkSlot = (data: {
   resource_type: "doctor" | "consultant";
   resource_id: number;
   date: string;
   start_time: string;
   end_time: string;
-}) => api.post("/patient/booking/check-slot", data);
+}) => api.post("/patient/booking/check-slot", data, { skipAuthRedirect: true });
 
-export const submitBooking = (data: {
+export type SubmitBookingPayload = {
   client_name?: string;
   client_phone?: string;
   client_email?: string;
@@ -260,7 +304,31 @@ export const submitBooking = (data: {
   end_time: string;
   notes?: string;
   branch_id?: number;
-}) => api.post("/patient/booking/submit", data);
+};
+
+/** Guest + logged-in booking. Logged-in patients use the authenticated route when available. */
+export const submitBooking = async (data: SubmitBookingPayload) => {
+  const opts = { skipAuthRedirect: true };
+  const hasToken = !!readCookie(PATIENT_TOKEN_KEY);
+
+  if (hasToken) {
+    try {
+      return await api.post("/patient/appointments/book", data, opts);
+    } catch (error) {
+      if (
+        isAxiosError(error) &&
+        (error.response?.status === 404 ||
+          error.response?.status === 405 ||
+          error.response?.status === 401)
+      ) {
+        return api.post("/patient/booking/submit", data, opts);
+      }
+      throw error;
+    }
+  }
+
+  return api.post("/patient/booking/submit", data, opts);
+};
 
 export type OrthoFlowClinicalOverview = {
   kpis: { key: string; value: string; delta: string }[];
@@ -283,8 +351,117 @@ export type OrthoFlowClinicalOverview = {
   imaging_queue: { id: string; title: string; sub: string; tag: string }[];
 };
 
+const ORTHOFLOW_CLINICAL_FALLBACK: OrthoFlowClinicalOverview = {
+  kpis: [
+    { key: "active", value: "12", delta: "Upcoming bookings" },
+    { key: "chair", value: "6.0h", delta: "Visits today (est.)" },
+    { key: "imaging", value: "3", delta: "Linked to services" },
+    { key: "doctors", value: "4", delta: "Bookable doctors" },
+  ],
+  bars: [
+    { label: "Sun", v: 42 },
+    { label: "Mon", v: 58 },
+    { label: "Tue", v: 71 },
+    { label: "Wed", v: 65 },
+    { label: "Thu", v: 54 },
+  ],
+  ai_suggestions: [
+    "12 patients have future appointments — review confirmations.",
+    "Today's slate has 8 visits — balance chair time.",
+  ],
+  today_schedule: [
+    {
+      appointment_id: 1,
+      time: "09:00",
+      patient_ref: "S·",
+      line: "S· Aligner check · Dr. Sami",
+      type: "Orthodontics",
+    },
+    {
+      appointment_id: 2,
+      time: "10:30",
+      patient_ref: "M·",
+      line: "M· IPR session · Dr. Lina",
+      type: "Clinical",
+    },
+  ],
+  active_cases: [
+    {
+      appointment_id: 1,
+      name: "S.",
+      phase: "Monthly refinement",
+      next: "Thu 12 Jun · 09:00",
+      pct: 68,
+    },
+    {
+      appointment_id: 2,
+      name: "M.",
+      phase: "Aligner series 14",
+      next: "Mon 16 Jun · 11:00",
+      pct: 54,
+    },
+  ],
+  imaging_queue: [
+    {
+      id: "demo-1",
+      title: "CBCT — Dr. Sami",
+      sub: "2026-06-06 · Scheduled capture",
+      tag: "CBCT",
+    },
+  ],
+};
+
+export type OrthoFlowClinicalResult = {
+  payload: OrthoFlowClinicalOverview;
+  isDemo: boolean;
+};
+
+/** Live clinical overview; falls back to demo data when the API route is not deployed (404). */
+export const fetchOrthoFlowClinical = async (): Promise<OrthoFlowClinicalResult> => {
+  try {
+    const r = await api.get<ApiResponse<OrthoFlowClinicalOverview>>("/orthoflow/clinical");
+    const body = r.data as unknown as Record<string, unknown>;
+    const payload = (body?.data ?? body) as OrthoFlowClinicalOverview | undefined;
+    if (payload && Array.isArray(payload.kpis)) {
+      return { payload, isDemo: false };
+    }
+    return { payload: ORTHOFLOW_CLINICAL_FALLBACK, isDemo: true };
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 404) {
+      return { payload: ORTHOFLOW_CLINICAL_FALLBACK, isDemo: true };
+    }
+    throw error;
+  }
+};
+
+/** @deprecated Use fetchOrthoFlowClinical */
 export const getOrthoFlowClinical = () =>
   api.get<ApiResponse<OrthoFlowClinicalOverview>>("/orthoflow/clinical");
+
+export const recordBookingAttempt = async (data: {
+  resource_type?: "doctor" | "consultant";
+  resource_id?: number;
+  service_id?: number;
+  branch_id?: number;
+  requested_date?: string;
+  requested_start_time?: string;
+  requested_end_time?: string;
+  patient_name?: string;
+  patient_phone?: string;
+  patient_email?: string;
+  failure_reason?: string;
+  notes?: string;
+  source?: string;
+}) => {
+  try {
+    return await api.post("/patient/booking/attempt", data, { skipAuthRedirect: true });
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+};
 
 export const rescheduleBooking = (
   id: number,
@@ -309,6 +486,14 @@ export const patientRegister = (data: {
 
 export const patientLogout = () => api.post("/patient/auth/logout");
 
+export const patientActivate = (data: {
+  token: string;
+  email: string;
+}) => api.post("/patient/auth/activate", data);
+
+export const resendPatientActivation = (data: { email: string }) =>
+  api.post("/patient/auth/resend-activation", data);
+
 // ── Patient Portal endpoints (auth required) ──────────────────────────────
 
 export const getPatientDashboard = () => api.get("/patient/dashboard");
@@ -320,6 +505,9 @@ export const getPatientAppointments = (params?: {
   page?: number;
   per_page?: number;
 }) => api.get("/patient/appointments", { params });
+
+export const claimPatientAppointment = (id: number) =>
+  api.post(`/patient/appointments/${id}/claim`);
 
 export const getPatientAppointmentDetail = (id: number) =>
   api.get(`/patient/appointments/${id}`);

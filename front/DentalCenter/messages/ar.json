@@ -145,7 +145,17 @@
     "phone": "رقم الهاتف",
     "email": "البريد الإلكتروني (اختياري)",
     "createAccount": "إنشاء الحساب",
-    "haveAccount": "لديك حساب بالفعل؟"
+    "haveAccount": "لديك حساب بالفعل؟",
+    "activationSuccess": "تم تفعيل الحساب بنجاح!",
+    "activationFailed": "فشل التفعيل. الرابط غير صالح أو منتهي الصلاحية.",
+    "activationSent": "تم إرسال رابط التفعيل!",
+    "activationPending": "حسابك في انتظار التفعيل. تحقق من بريدك الإلكتروني.",
+    "activationLinkSent": "لقد أرسلنا رابط التفعيل إلى {email}",
+    "resendActivation": "إعادة إرسال رابط التفعيل",
+    "checkEmail": "افتح بريدك الإلكتروني",
+    "findActivationEmail": "ابحث عن رسالة التفعيل منا",
+    "clickActivationLink": "انقر على رابط التفعيل",
+    "loginAfterActivation": "سجل الدخول إلى حسابك"
   },
   "common": {
     "loading": "جاري التحميل...",
@@ -162,7 +172,8 @@
     "readMore": "اقرأ المزيد",
     "currency": "₪",
     "minutes": "دقيقة",
-    "from": "من"
+    "from": "من",
+    "logout": "تسجيل الخروج"
   },
   "contact": {
     "title": "تواصل معنا",
@@ -310,6 +321,10 @@
       "noBranches": "لا توجد فروع مضبوطة بعد. أضف الفروع من لوحة الإدارة.",
       "noDoctors": "لا يوجد أطباء قابلون للحجز لهذه الخدمة. جرّب علاجاً آخر أو حدّث جداول الأطباء.",
       "noSlots": "لا توجد أوقات متاحة في هذا اليوم لهذا الطبيب. اختر تاريخاً آخر.",
+      "noAvailableDates": "لا توجد تواريخ متاحة لهذا الطبيب خلال الأسابيع القادمة. جرّب طبيباً أو علاجاً آخر.",
+      "loginRequired": "يرجى تسجيل الدخول إلى بوابة المريض لإتمام الحجز.",
+      "loginPromptBooking": "سجّل الدخول لتأكيد موعدك — مطلوب على هذا السيرفر.",
+      "loginCtaBooking": "تسجيل الدخول للحجز",
       "availabilityError": "تعذر تحميل الأوقات (تحقق من التاريخ ومن أن الـ API يعمل). إذا استمر ذلك، شغّل OrthoFlow demo seeder لضبط جداول الأطباء.",
       "slotTaken": "تم أخذ هذا الموعد للتو. اختر وقتاً آخر.",
       "calendarMonth": "مايو 2026",
@@ -340,7 +355,9 @@
       "retry": "إعادة المحاولة",
       "noCases": "لا حالات قادمة في نافذة الجدول.",
       "noImaging": "لا زيارات مرتبطة بالخدمة في قائمة التصوير.",
-      "noSchedule": "لا مواعيد على تقويم اليوم بعد."
+      "noSchedule": "لا مواعيد على تقويم اليوم بعد.",
+      "demoBannerTitle": "بيانات تجريبية — OrthoFlow API غير منشور على السيرفر",
+      "demoBannerBody": "انشر routes/orthoflow_routes.php على dental.gridsapps.com ثم نفّذ: php artisan route:clear && php artisan config:clear"
     },
     "timeline": {
       "consultation": "الاستشارة",

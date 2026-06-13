@@ -1,10 +1,11 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
-import { addDays as addDaysToDate, format } from "date-fns";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { format, parseISO } from "date-fns";
+import { ar as arLocale, enUS as enLocale } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import {
@@ -26,11 +27,20 @@ import {
   getBookingServices,
   getBookingResources,
   getAvailability,
-  checkSlot,
   submitBooking,
+  recordBookingAttempt,
+  claimPatientAppointment,
 } from "@/lib/api";
+import {
+  addCalendarDays,
+  fetchAvailableDates,
+  isBookingAuthRequired,
+  normalizeAvailableSlots,
+  todayYmd,
+  verifySlotAvailable,
+} from "@/lib/booking-utils";
 import { useAuth } from "@/lib/auth-context";
-import type { Service, Doctor, TimeSlot } from "@/types";
+import type { Service, Doctor, TimeSlot, BookingAttemptPayload } from "@/types";
 import { cn } from "@/lib/utils";
 
 type BranchRow = { id: number; name: string; address?: string };
@@ -48,28 +58,15 @@ function parseBranchesPayload(body: unknown): BranchRow[] {
   }));
 }
 
-/** Parse Y-m-d at local noon to avoid DST / UTC off-by-one when shifting days. */
-function parseYmdLocalNoon(ymd: string): Date {
-  return new Date(`${ymd}T12:00:00`);
-}
-
-function formatYmd(d: Date): string {
-  return format(d, "yyyy-MM-dd");
-}
-
-const todayYmd = () => formatYmd(new Date());
-
-function addCalendarDays(ymd: string, n: number): string {
-  return formatYmd(addDaysToDate(parseYmdLocalNoon(ymd), n));
-}
-
 export default function OrthoFlowBookingWizard() {
   const t = useTranslations("orthoflow.booking");
   const tc = useTranslations("common");
   const locale = useLocale();
   const isRTL = locale === "ar";
+  const dateLocale = isRTL ? arLocale : enLocale;
   const href = (p: string) => (isRTL ? `/ar${p}` : p);
   const { patient, isLoggedIn } = useAuth();
+  const queryClient = useQueryClient();
 
   const [step, setStep] = useState(0);
   const [branchId, setBranchId] = useState<number | null>(null);
@@ -78,6 +75,7 @@ export default function OrthoFlowBookingWizard() {
   const [date, setDate] = useState<string>(() => addCalendarDays(todayYmd(), 1));
   const [slot, setSlot] = useState<TimeSlot | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", email: "", notes: "" });
+  const attemptedRef = useRef<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<{
     reference: string;
@@ -108,7 +106,23 @@ export default function OrthoFlowBookingWizard() {
 
   const { data: services = [], isLoading: loadingServices } = useQuery({
     queryKey: ["orthoflow-booking-services"],
-    queryFn: () => getBookingServices().then((r) => (Array.isArray(r.data?.data) ? (r.data.data as Service[]) : [])),
+    queryFn: async () => {
+      const all = await getBookingServices().then((r) =>
+        Array.isArray(r.data?.data) ? (r.data.data as Service[]) : [],
+      );
+      const withDoctors = await Promise.all(
+        all.map(async (s) => {
+          try {
+            const r = await getBookingResources({ type: "doctor", service_id: s.id });
+            const docs = Array.isArray(r.data?.data) ? r.data.data : [];
+            return docs.length > 0 ? s : null;
+          } catch {
+            return null;
+          }
+        }),
+      );
+      return withDoctors.filter((s): s is Service => s !== null);
+    },
   });
 
   const { data: doctors = [], isLoading: loadingDoctors } = useQuery({
@@ -137,14 +151,68 @@ export default function OrthoFlowBookingWizard() {
     enabled: step === 3 && !!doctorId && !!date,
   });
 
+  const { data: availableDates = [], isLoading: loadingDates } = useQuery({
+    queryKey: ["orthoflow-available-dates", doctorId, minDays, maxDays],
+    queryFn: () =>
+      fetchAvailableDates({
+        resource_type: "doctor",
+        resource_id: doctorId!,
+        minDays,
+        maxDays,
+      }),
+    enabled: !!doctorId,
+  });
+
   const availableSlots = useMemo(
-    () => (availability?.slots ?? []).filter((s) => s.available),
+    () => normalizeAvailableSlots(availability?.slots),
     [availability],
   );
 
   useEffect(() => {
     setSlot(null);
   }, [date, doctorId]);
+
+  useEffect(() => {
+    if (availableDates.length > 0 && !availableDates.includes(date)) {
+      setDate(availableDates[0]);
+    }
+  }, [availableDates, date]);
+
+  const fireAttempt = useCallback(
+    async (reason: BookingAttemptPayload["failure_reason"], extra?: Partial<BookingAttemptPayload>) => {
+      if (!doctor && !service) return;
+      try {
+        await recordBookingAttempt({
+          resource_type: "doctor",
+          resource_id: doctor?.id,
+          service_id: service?.id,
+          branch_id: branchId ?? undefined,
+          requested_date: date,
+          requested_start_time: slot?.start_time,
+          requested_end_time: slot?.end_time,
+          patient_name: form.name || undefined,
+          patient_phone: form.phone || undefined,
+          patient_email: form.email || undefined,
+          failure_reason: reason,
+          source: isLoggedIn ? "patient_portal" : "orthoflow",
+          ...extra,
+        });
+      } catch {
+        /* silently fail — analytics never blocks the user */
+      }
+    },
+    [doctor, service, branchId, date, slot, form.name, form.phone, form.email, isLoggedIn],
+  );
+
+  useEffect(() => {
+    if (step === 3 && doctorId && date && !loadingSlots && availableSlots.length === 0 && !availabilityQueryError) {
+      const key = `${doctorId}|${date}`;
+      if (attemptedRef.current !== key) {
+        attemptedRef.current = key;
+        fireAttempt("no_slots");
+      }
+    }
+  }, [step, doctorId, date, loadingSlots, availableSlots.length, availabilityQueryError, fireAttempt]);
 
   useEffect(() => {
     if (isLoggedIn && patient) {
@@ -163,18 +231,21 @@ export default function OrthoFlowBookingWizard() {
     setDate((d) => (d < floor ? floor : d));
   }, [bookingCfg?.min_advanced_booking_days]);
 
-  const dateOptions = useMemo(() => {
-    const start = minDays;
-    const span = Math.max(1, maxDays - minDays + 1);
-    const base = todayYmd();
-    return Array.from({ length: Math.min(span, 21) }, (_, i) => addCalendarDays(base, start + i));
-  }, [minDays, maxDays]);
+  const dateOptions = useMemo(() => availableDates, [availableDates]);
+
+  const formatDateLabel = (ymd: string) => {
+    try {
+      return format(parseISO(ymd), "EEE, d MMM", { locale: dateLocale });
+    } catch {
+      return ymd;
+    }
+  };
 
   const canNext =
     (step === 0 && branchId) ||
     (step === 1 && service) ||
     (step === 2 && doctor) ||
-    (step === 3 && slot) ||
+    (step === 3 && slot && dateOptions.length > 0) ||
     (step === 4 && form.name.trim() && form.phone.trim());
 
   const goNext = () => {
@@ -194,22 +265,27 @@ export default function OrthoFlowBookingWizard() {
     if (!service || !doctor || !slot) return;
     setSubmitting(true);
     try {
-      const cs = await checkSlot({
+      const slotOk = await verifySlotAvailable({
         resource_type: "doctor",
         resource_id: doctor.id,
         date,
         start_time: slot.start_time,
         end_time: slot.end_time,
       });
-      const ok = (cs.data as { available?: boolean })?.available;
-      if (!ok) {
+      if (!slotOk) {
         toast.error(t("slotTaken"));
+        fireAttempt("slot_taken", {
+          requested_start_time: slot.start_time,
+          requested_end_time: slot.end_time,
+        });
+        setSubmitting(false);
         return;
       }
       const res = await submitBooking({
-        client_name: form.name.trim(),
-        client_phone: form.phone.trim(),
-        client_email: form.email.trim() || undefined,
+        client_name: isLoggedIn && patient?.name ? patient.name.trim() : form.name.trim(),
+        client_phone: isLoggedIn && patient?.phone ? patient.phone.trim() : form.phone.trim(),
+        client_email: (isLoggedIn && patient?.email ? patient.email : form.email.trim()) || undefined,
+        patient_id: isLoggedIn ? patient?.id : undefined,
         resource_type: "doctor",
         resource_id: doctor.id,
         related_service_id: service.id,
@@ -222,6 +298,15 @@ export default function OrthoFlowBookingWizard() {
       const body = res.data as { data?: Record<string, unknown> };
       const payload = body.data;
       if (payload?.reference) {
+        if (isLoggedIn && payload.id) {
+          try {
+            await claimPatientAppointment(Number(payload.id));
+          } catch {
+            /* optional on older APIs */
+          }
+          queryClient.invalidateQueries({ queryKey: ["patient-dashboard"] });
+          queryClient.invalidateQueries({ queryKey: ["patient-appointments"] });
+        }
         setConfirmation({
           reference: String(payload.reference),
           date: String(payload.date),
@@ -233,10 +318,20 @@ export default function OrthoFlowBookingWizard() {
         toast.success(t("bookedSuccess"));
       }
     } catch (e: unknown) {
+      if (isBookingAuthRequired(e)) {
+        toast.error(t("loginRequired"));
+        setSubmitting(false);
+        return;
+      }
       const msg =
         (e as { response?: { data?: { message?: string } } })?.response?.data?.message ||
         tc("error");
       toast.error(String(msg));
+      fireAttempt("error", {
+        notes: String(msg),
+        requested_start_time: slot.start_time,
+        requested_end_time: slot.end_time,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -382,6 +477,8 @@ export default function OrthoFlowBookingWizard() {
                   <div className="flex justify-center py-12">
                     <Loader2 className="h-8 w-8 animate-spin text-ortho-purple" />
                   </div>
+                ) : services.length === 0 ? (
+                  <p className="text-center text-sm text-ortho-slate/55">{t("noDoctors")}</p>
                 ) : (
                   services.map((s) => (
                     <button
@@ -445,23 +542,33 @@ export default function OrthoFlowBookingWizard() {
 
             {step === 3 && (
               <div className="space-y-6">
-                <div className="flex flex-wrap gap-2">
-                  {dateOptions.map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setDate(d)}
-                      className={cn(
-                        "rounded-full border px-3 py-2 text-xs font-semibold transition md:text-sm",
-                        date === d
-                          ? "border-ortho-purple bg-ortho-purple text-white shadow-ortho-glow"
-                          : "border-ortho-slate/10 bg-white/70 text-ortho-slate/70 hover:border-ortho-purple/30",
-                      )}
-                    >
-                      {d}
-                    </button>
-                  ))}
-                </div>
+                {loadingDates ? (
+                  <div className="flex justify-center py-8">
+                    <Loader2 className="h-7 w-7 animate-spin text-ortho-purple" />
+                  </div>
+                ) : dateOptions.length === 0 ? (
+                  <p className={cn("text-sm text-ortho-slate/55", isRTL && "text-right")}>
+                    {t("noAvailableDates")}
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {dateOptions.map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => setDate(d)}
+                        className={cn(
+                          "rounded-full border px-3 py-2 text-xs font-semibold transition md:text-sm",
+                          date === d
+                            ? "border-ortho-purple bg-ortho-purple text-white shadow-ortho-glow"
+                            : "border-ortho-slate/10 bg-white/70 text-ortho-slate/70 hover:border-ortho-purple/30",
+                        )}
+                      >
+                        {formatDateLabel(d)}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div>
                   <p
                     className={cn(
@@ -506,6 +613,17 @@ export default function OrthoFlowBookingWizard() {
             {step === 4 && (
               <div className={cn("space-y-5 text-sm text-ortho-slate/75", isRTL && "text-right")}>
                 <p>{t("confirmBody")}</p>
+                {!isLoggedIn && (
+                  <div className="rounded-2xl border border-ortho-purple/20 bg-ortho-lavender/50 px-4 py-3">
+                    <p className="text-sm text-ortho-slate">{t("loginPromptBooking")}</p>
+                    <Link
+                      href={href("/patient-portal")}
+                      className="mt-2 inline-block text-sm font-bold text-ortho-purple underline-offset-2 hover:underline"
+                    >
+                      {t("loginCtaBooking")}
+                    </Link>
+                  </div>
+                )}
                 <ul className="space-y-2 rounded-2xl border border-ortho-slate/10 bg-ortho-slate/[0.03] p-4 text-ortho-slate">
                   <li>
                     <span className="font-semibold text-ortho-slate/50">{t("clinicLabel")} </span>
@@ -533,7 +651,7 @@ export default function OrthoFlowBookingWizard() {
                     <input
                       value={form.name}
                       onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                      className="w-full rounded-xl border border-white/80 bg-white/80 px-3 py-2.5 text-ortho-slate outline-none ring-ortho-purple/20 focus:ring-2"
+                      className="w-full rounded-xl border border-ortho-slate/20 bg-white/80 px-3 py-2.5 text-ortho-slate outline-none ring-ortho-purple/20 focus:border-ortho-purple/40 focus:ring-2"
                     />
                   </label>
                   <label className={cn("block", isRTL && "text-right")}>
@@ -543,7 +661,7 @@ export default function OrthoFlowBookingWizard() {
                     <input
                       value={form.phone}
                       onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                      className="w-full rounded-xl border border-white/80 bg-white/80 px-3 py-2.5 text-ortho-slate outline-none ring-ortho-purple/20 focus:ring-2"
+                      className="w-full rounded-xl border border-ortho-slate/20 bg-white/80 px-3 py-2.5 text-ortho-slate outline-none ring-ortho-purple/20 focus:border-ortho-purple/40 focus:ring-2"
                     />
                   </label>
                   <label className={cn("block md:col-span-2", isRTL && "text-right")}>
@@ -554,7 +672,7 @@ export default function OrthoFlowBookingWizard() {
                       type="email"
                       value={form.email}
                       onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                      className="w-full rounded-xl border border-white/80 bg-white/80 px-3 py-2.5 text-ortho-slate outline-none ring-ortho-purple/20 focus:ring-2"
+                      className="w-full rounded-xl border border-ortho-slate/20 bg-white/80 px-3 py-2.5 text-ortho-slate outline-none ring-ortho-purple/20 focus:border-ortho-purple/40 focus:ring-2"
                     />
                   </label>
                   <label className={cn("block md:col-span-2", isRTL && "text-right")}>
@@ -563,7 +681,7 @@ export default function OrthoFlowBookingWizard() {
                       value={form.notes}
                       onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                       rows={2}
-                      className="w-full rounded-xl border border-white/80 bg-white/80 px-3 py-2.5 text-ortho-slate outline-none ring-ortho-purple/20 focus:ring-2"
+                      className="w-full rounded-xl border border-ortho-slate/20 bg-white/80 px-3 py-2.5 text-ortho-slate outline-none ring-ortho-purple/20 focus:border-ortho-purple/40 focus:ring-2"
                     />
                   </label>
                 </div>

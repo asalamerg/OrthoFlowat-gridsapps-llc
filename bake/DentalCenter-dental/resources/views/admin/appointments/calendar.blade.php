@@ -262,7 +262,7 @@ function showPopup(event, jsEvent) {
     var actions = document.getElementById('popupActions');
     actions.innerHTML = '';
 
-    var editBtn = '<a href="{{ url('/en/admin/appointments') }}/' + currentEventId + '/edit" class="popup-btn btn-edit">{{ __('View / Edit') }}</a>';
+    var editBtn = '<a href="{{ route('appointments.edit', '__ID__') }}" class="popup-btn btn-edit">'.replace('__ID__', currentEventId) + '{{ __('View / Edit') }}</a>';
     actions.innerHTML += editBtn;
 
     if (status === 'pending') {
@@ -302,7 +302,7 @@ document.addEventListener('click', function (e) {
 function quickAction(action) {
     if (!currentEventId) return;
 
-    fetch('{{ url('/en/admin/appointments') }}/' + currentEventId + '/' + action, {
+    fetch('{{ route('appointments.confirm', '__ID__') }}'.replace('/confirm', '/' + action).replace('__ID__', currentEventId), {
         method: 'POST',
         headers: {
             'Content-Type':     'application/json',
@@ -328,7 +328,7 @@ function updateStatus(id, status, newDate) {
     if (status)  payload.status   = status;
     if (newDate) payload.new_date = newDate;
 
-    fetch('{{ url('/en/admin/appointments') }}/' + id + '/status', {
+    fetch('{{ route('appointments.update-status', '__ID__') }}'.replace('__ID__', id), {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',

@@ -76,14 +76,20 @@ Route::group(['prefix' => 'v1'], function () {
         Route::post('auth/register', [\App\Http\Controllers\API\Patients\PatientAuthController::class, 'register']);
         Route::post('auth/login', [\App\Http\Controllers\API\Patients\PatientAuthController::class, 'login']);
 
+        // Activation routes
+        Route::post('auth/activate', [\App\Http\Controllers\API\Patients\PatientAuthController::class, 'activate']);
+        Route::post('auth/resend-activation', [\App\Http\Controllers\API\Patients\PatientAuthController::class, 'resendActivation']);
+
         // Public patient booking routes (guest submit + slot check)
         Route::group(['prefix' => 'booking'], function () {
             Route::get('config', [\App\Http\Controllers\API\FrontendBookingController::class, 'getConfig']);
             Route::get('services', [\App\Http\Controllers\API\FrontendBookingController::class, 'getServices']);
             Route::get('resources', [\App\Http\Controllers\API\FrontendBookingController::class, 'getResources']);
             Route::get('availability', [\App\Http\Controllers\API\FrontendBookingController::class, 'getAvailability']);
+            Route::get('available-dates', [\App\Http\Controllers\API\FrontendBookingController::class, 'availableDates']);
             Route::post('check-slot', [\App\Http\Controllers\API\FrontendBookingController::class, 'checkSlot']);
             Route::post('submit', [\App\Http\Controllers\API\FrontendBookingController::class, 'submitBooking']);
+            Route::post('attempt', [\App\Http\Controllers\API\FrontendBookingController::class, 'recordAttempt']);
         });
 
         // Authenticated patient portal + booking actions (patient Sanctum guard)
@@ -95,6 +101,8 @@ Route::group(['prefix' => 'v1'], function () {
             Route::get('dashboard', [\App\Http\Controllers\API\Patients\PatientPortalController::class, 'dashboard']);
             Route::get('appointments', [\App\Http\Controllers\API\Patients\PatientPortalController::class, 'appointments']);
             Route::get('appointments/{id}', [\App\Http\Controllers\API\Patients\PatientPortalController::class, 'appointmentDetail']);
+            Route::post('appointments/book', [\App\Http\Controllers\API\FrontendBookingController::class, 'submitBooking']);
+            Route::post('appointments/{id}/claim', [\App\Http\Controllers\API\Patients\PatientPortalController::class, 'claimAppointment']);
             Route::put('booking/{id}/reschedule', [\App\Http\Controllers\API\FrontendBookingController::class, 'reschedule']);
 
             Route::get('invoices', [\App\Http\Controllers\API\Patients\PatientPortalController::class, 'invoices']);
@@ -108,8 +116,7 @@ Route::group(['prefix' => 'v1'], function () {
     // ==========================
 
     // OrthoFlow (orthodontic patient portal UI — DentalCenter front)
-    Route::get('orthoflow/bootstrap', [\App\Http\Controllers\API\OrthoFlowController::class, 'bootstrap']);
-    Route::get('orthoflow/clinical', [\App\Http\Controllers\API\OrthoFlowClinicalController::class, 'overview']);
+    require __DIR__ . '/orthoflow_routes.php';
 
     // pages api
     Route::get('pages', [\App\Http\Controllers\API\PageController::class, 'getAllPages']);

@@ -26,6 +26,7 @@ class PatientPortalController extends AppBaseController
     {
         try {
             $patient = $this->patient($request);
+            $this->linkOrphanAppointments($patient);
 
             $upcoming = Appointment::with(['doctor', 'relatedService'])
                 ->where('patient_id', $patient->id)
@@ -71,6 +72,7 @@ class PatientPortalController extends AppBaseController
     {
         try {
             $patient = $this->patient($request);
+            $this->linkOrphanAppointments($patient);
 
             $query = Appointment::with(['doctor', 'relatedService'])
                 ->where('patient_id', $patient->id)
@@ -247,7 +249,42 @@ class PatientPortalController extends AppBaseController
         }
     }
 
-    // ── 8. Update profile ─────────────────────────────────────────────────
+    // ── 8. Link a guest booking to the logged-in patient ─────────────────
+
+    public function claimAppointment(Request $request, int $id): JsonResponse
+    {
+        try {
+            $patient = $this->patient($request);
+            $appointment = Appointment::with(['doctor', 'relatedService'])->find($id);
+
+            if (!$appointment) {
+                return $this->sendError(__('Appointment not found'), 404);
+            }
+
+            if ($appointment->patient_id && (int) $appointment->patient_id !== (int) $patient->id) {
+                return $this->sendError(__('Appointment already linked to another account'), 403);
+            }
+
+            if (!$appointment->patient_id) {
+                $appointment->update([
+                    'patient_id'   => $patient->id,
+                    'client_name'  => $appointment->client_name ?: $patient->name,
+                    'client_phone' => $appointment->client_phone ?: $patient->phone,
+                    'client_email' => $appointment->client_email ?: $patient->email,
+                ]);
+                $appointment->refresh()->load(['doctor', 'relatedService']);
+            }
+
+            return $this->sendResponse(
+                $this->formatAppointment($appointment),
+                __('Appointment linked to your account')
+            );
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage());
+        }
+    }
+
+    // ── 9. Update profile ─────────────────────────────────────────────────
 
     public function updateProfile(Request $request): JsonResponse
     {
@@ -267,6 +304,68 @@ class PatientPortalController extends AppBaseController
         } catch (\Exception $e) {
             return $this->sendError($e->getMessage());
         }
+    }
+
+    // ── Private helpers ───────────────────────────────────────────────────
+
+    /** Attach recent guest bookings that match this patient's phone or email. */
+    private function linkOrphanAppointments($patient): int
+    {
+        $phones = $this->phoneDigitVariants($patient->phone);
+        if (empty($phones) && empty($patient->email)) {
+            return 0;
+        }
+
+        $query = Appointment::whereNull('patient_id')
+            ->where('created_at', '>=', now()->subDays(90));
+
+        $query->where(function ($q) use ($phones, $patient) {
+            foreach ($phones as $digits) {
+                $q->orWhereRaw(
+                    'REPLACE(REPLACE(REPLACE(REPLACE(client_phone, " ", ""), "-", ""), "+", ""), "(", "") LIKE ?',
+                    ['%' . $digits . '%']
+                );
+            }
+            if ($patient->email) {
+                $q->orWhere('client_email', $patient->email);
+            }
+        });
+
+        $linked = 0;
+        foreach ($query->get() as $appointment) {
+            $appointment->update([
+                'patient_id'   => $patient->id,
+                'client_name'  => $appointment->client_name ?: $patient->name,
+                'client_phone' => $appointment->client_phone ?: $patient->phone,
+                'client_email' => $appointment->client_email ?: $patient->email,
+            ]);
+            $linked++;
+        }
+
+        return $linked;
+    }
+
+    /** @return string[] last-9-digit variants for fuzzy phone match */
+    private function phoneDigitVariants(?string $phone): array
+    {
+        if (!$phone) {
+            return [];
+        }
+
+        $digits = preg_replace('/\D/', '', $phone);
+        $variants = [];
+
+        if (strlen($digits) >= 9) {
+            $variants[] = substr($digits, -9);
+        }
+        if (strlen($digits) >= 10) {
+            $variants[] = substr($digits, -10);
+        }
+        if ($digits) {
+            $variants[] = $digits;
+        }
+
+        return array_values(array_unique(array_filter($variants)));
     }
 
     // ── Private formatters ────────────────────────────────────────────────

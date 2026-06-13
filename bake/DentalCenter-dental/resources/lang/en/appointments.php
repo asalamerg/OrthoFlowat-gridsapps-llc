@@ -57,4 +57,18 @@ return array(
             'updated_at' => 'Updated At',
         ),
         'print' => 'Print',
+    'status' => [
+        'pending'     => 'Pending',
+        'confirmed'   => 'Confirmed',
+        'completed'   => 'Completed',
+        'cancelled'   => 'Cancelled',
+        'no_show'     => 'No Show',
+        'rescheduled' => 'Rescheduled',
+    ],
+    'search_placeholder' => 'Patient name or phone...',
+    'confirm'            => 'Confirm',
+    'complete'           => 'Complete',
+    'no_show'            => 'No Show',
+    'cancel'             => 'Cancel',
+    'no_records'         => 'No appointments found.',
 );

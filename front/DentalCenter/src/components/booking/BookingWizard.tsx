@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
@@ -9,18 +9,22 @@ import {
   CheckCircle, Calendar, Clock, User, MessageSquare,
   ChevronRight, ChevronLeft, Loader2, AlertCircle, Phone
 } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   getBookingServices, getBookingResources,
-  getAvailability, checkSlot, submitBooking,
+  getAvailability, submitBooking, recordBookingAttempt, claimPatientAppointment,
 } from '@/lib/api';
-import { cn, imageUrl, formatTime, formatDate, googleCalendarLink } from '@/lib/utils';
-import type { Service, Doctor, TimeSlot, BookingConfirmation } from '@/types';
+import { cn, formatDate, formatTime, imageUrl, googleCalendarLink } from '@/lib/utils';
+import { normalizeAvailableSlots, verifySlotAvailable, isBookingAuthRequired } from '@/lib/booking-utils';
+import { useAuth } from '@/lib/auth-context';
+import type { Service, Doctor, TimeSlot, BookingConfirmation, BookingAttemptPayload } from '@/types';
 
 // ── Step labels ───────────────────────────────────────────────────────────
 const STEPS_EN = ['Service', 'Doctor', 'Date & Time', 'Your Details', 'Confirm'];
 const STEPS_AR = ['الخدمة', 'الطبيب', 'التاريخ والوقت', 'بياناتك', 'تأكيد'];
+const STEPS_EN_AUTH = ['Service', 'Doctor', 'Date & Time', 'Confirm'];
+const STEPS_AR_AUTH = ['الخدمة', 'الطبيب', 'التاريخ والوقت', 'تأكيد'];
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 const today = () => new Date().toISOString().split('T')[0];
@@ -33,13 +37,19 @@ interface BookingWizardProps {
   preServiceId?:  number;
   preDoctorId?:   number;
   rescheduleId?:  number;
+  /** When true, runs inside patient portal (skips guest details step). */
+  portalMode?:    boolean;
 }
 
-export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId }: BookingWizardProps = {}) {
+export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId, portalMode = false }: BookingWizardProps = {}) {
   const t      = useTranslations('booking');
+  const tc     = useTranslations('common');
   const locale = useLocale();
   const isRTL  = locale === 'ar';
   const href   = (p: string) => isRTL ? `/ar${p}` : p;
+  const { patient, isLoggedIn, isLoading: authLoading } = useAuth();
+  const queryClient = useQueryClient();
+  const authenticated = portalMode || isLoggedIn;
   const isReschedule = !!rescheduleId;
   const initialStep  = rescheduleId ? 3 : preServiceId && preDoctorId ? 3 : preServiceId ? 2 : 1;
 
@@ -53,8 +63,16 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
   const [slotError,    setSlotError]    = useState('');
+  const attemptedRef = useRef<string | null>(null);
 
-  const steps = isRTL ? STEPS_AR : STEPS_EN;
+  const steps = authenticated
+    ? (isRTL ? STEPS_AR_AUTH : STEPS_EN_AUTH)
+    : (isRTL ? STEPS_AR : STEPS_EN);
+
+  /** Maps internal step (1–5) to stepper index (1–4 when authenticated). */
+  const stepDisplay = (s: number) => (authenticated && s === 5 ? 4 : s);
+  const goAfterDateTime = () => setStep(authenticated ? 5 : 4);
+  const goBackFromConfirm = () => setStep(authenticated ? 3 : 4);
   const doctorId = doctor === 'any' ? undefined : doctor?.id;
 
   // ── API queries ───────────────────────────────────────────────────────
@@ -82,10 +100,54 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
     enabled: step === 3 && !!date && (doctor === 'any' ? !!(doctors?.length) : !!doctorId),
   });
 
-  const availableSlots = availability?.slots?.filter((s: TimeSlot) => s.available) ?? [];
+  const availableSlots = normalizeAvailableSlots(availability?.slots);
+
+  const fireAttempt = useCallback(
+    async (reason: BookingAttemptPayload['failure_reason'], extra?: Partial<BookingAttemptPayload>) => {
+      if (!service) return;
+      try {
+        await recordBookingAttempt({
+          resource_type: 'doctor',
+          resource_id:   doctor === 'any' ? undefined : doctor?.id,
+          service_id:    service?.id,
+          requested_date: date,
+          requested_start_time: slot?.start_time,
+          requested_end_time:   slot?.end_time,
+          patient_name:  form.name || undefined,
+          patient_phone: form.phone || undefined,
+          patient_email: form.email || undefined,
+          failure_reason: reason,
+          source:        authenticated ? 'patient_portal' : 'main_site',
+          ...extra,
+        });
+      } catch { /* silently fail */ }
+    },
+    [doctor, service, date, slot, form.name, form.phone, form.email, authenticated],
+  );
 
   // Reset slot when date or doctor changes
   useEffect(() => { setSlot(null); setSlotError(''); }, [date, doctor]);
+
+  useEffect(() => {
+    if (authenticated && patient) {
+      setForm((f) => ({
+        ...f,
+        name: patient.name || f.name || '',
+        phone: patient.phone || f.phone || '',
+        email: patient.email || f.email || '',
+      }));
+    }
+  }, [authenticated, patient]);
+
+  useEffect(() => {
+    if (step === 3 && doctorId && date && !loadingSlots && availableSlots.length === 0) {
+      const key = `${doctorId ?? 'any'}|${date}`;
+      if (attemptedRef.current !== key) {
+        attemptedRef.current = key;
+        fireAttempt('no_slots');
+      }
+    }
+  }, [step, doctorId, date, loadingSlots, availableSlots.length, fireAttempt]);
 
   // ── Submit ─────────────────────────────────────────────────────────────
   const handleSubmit = async () => {
@@ -94,20 +156,26 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
     setSlotError('');
 
     try {
-      // 1. Double-check slot is still free
-      await checkSlot({
+      const slotOk = await verifySlotAvailable({
         resource_type: 'doctor',
         resource_id:   doctorId ?? (doctors?.[0]?.id ?? 0),
         date,
         start_time:    slot.start_time,
         end_time:      slot.end_time,
       });
+      if (!slotOk) {
+        setSlotError(t('errors.slotTaken'));
+        setStep(3);
+        fireAttempt('slot_taken', { requested_start_time: slot.start_time, requested_end_time: slot.end_time });
+        setSubmitting(false);
+        return;
+      }
 
-      // 2. Submit booking
       const res = await submitBooking({
-        client_name:        form.name,
-        client_phone:       form.phone,
-        client_email:       form.email || undefined,
+        client_name:        authenticated && patient?.name  ? patient.name  : form.name,
+        client_phone:       authenticated && patient?.phone ? patient.phone : form.phone,
+        client_email:       (authenticated && patient?.email ? patient.email : form.email) || undefined,
+        patient_id:         authenticated ? patient?.id : undefined,
         resource_type:      'doctor',
         resource_id:        doctorId ?? (doctors?.[0]?.id ?? 0),
         related_service_id: service.id,
@@ -117,14 +185,37 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
         notes:              form.notes || undefined,
       });
 
-      setConfirmation(res.data?.data);
+      const booked = res.data?.data;
+      if (authenticated && booked?.id) {
+        try {
+          await claimPatientAppointment(Number(booked.id));
+        } catch {
+          /* claim route may be missing on older API builds */
+        }
+      }
+
+      setConfirmation(booked);
+      if (booked?.id && typeof window !== 'undefined') {
+        sessionStorage.setItem('patient_last_booking_id', String(booked.id));
+      }
+      if (authenticated) {
+        queryClient.invalidateQueries({ queryKey: ['patient-dashboard'] });
+        queryClient.invalidateQueries({ queryKey: ['patient-appointments'] });
+      }
     } catch (err: any) {
+      if (isBookingAuthRequired(err)) {
+        toast.error(isRTL ? 'تعذر تأكيد الحجز. حاول مرة أخرى أو سجّل الدخول من جديد.' : 'Could not confirm booking. Try again or re-login.');
+        setSubmitting(false);
+        return;
+      }
       const msg = err?.response?.data?.message || t('errors.slotTaken');
       if (msg.toLowerCase().includes('slot') || msg.toLowerCase().includes('taken')) {
         setSlotError(t('errors.slotTaken'));
-        setStep(3); // send back to slot picker
+        setStep(3);
+        fireAttempt('slot_taken', { notes: msg, requested_start_time: slot.start_time, requested_end_time: slot.end_time });
       } else {
         toast.error(msg);
+        fireAttempt('error', { notes: msg });
       }
     } finally {
       setSubmitting(false);
@@ -198,18 +289,29 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
             <p className="text-green-700 text-xs font-medium flex items-center gap-2">
               <Phone size={14} />
               {isRTL
-                ? `سيتم إرسال تأكيد واتساب إلى ${form.phone}`
-                : `A WhatsApp confirmation will be sent to ${form.phone}`}
+                ? `سيتم إرسال تأكيد واتساب إلى ${authenticated ? patient?.phone : form.phone}`
+                : `A WhatsApp confirmation will be sent to ${authenticated ? patient?.phone : form.phone}`}
             </p>
           </div>
 
           <div className="flex gap-3">
+            {authenticated && (
+              <Link
+                href={href('/patient-portal/appointments')}
+                className="flex-1 text-center bg-primary text-white font-semibold
+                           py-3 rounded-xl hover:bg-primary-700 transition-colors text-sm"
+              >
+                {isRTL ? 'عرض مواعيدي' : 'View My Appointments'}
+              </Link>
+            )}
             <Link
-              href={href('/')}
-              className="flex-1 text-center border border-gray-200 text-gray-600 font-semibold
-                         py-3 rounded-xl hover:bg-gray-50 transition-colors text-sm"
+              href={href(authenticated ? '/patient-portal/dashboard' : '/')}
+              className={cn(
+                'text-center border border-gray-200 text-gray-600 font-semibold py-3 rounded-xl hover:bg-gray-50 transition-colors text-sm',
+                authenticated ? 'flex-1' : 'flex-1',
+              )}
             >
-              {isRTL ? 'الرئيسية' : 'Home'}
+              {authenticated ? (isRTL ? 'لوحة التحكم' : 'Dashboard') : (isRTL ? 'الرئيسية' : 'Home')}
             </Link>
             <a
               href={calLink}
@@ -226,45 +328,92 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
   }
 
   // ── Wizard ─────────────────────────────────────────────────────────────
+  const currentDisplay = stepDisplay(step);
+
+  if (authLoading && portalMode) {
+    return (
+      <div className="flex justify-center py-24">
+        <Loader2 className="animate-spin text-primary" size={36} />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-dental-surface py-10 px-4">
-      <div className="max-w-2xl mx-auto">
+    <div className={cn(!portalMode && 'min-h-screen bg-dental-surface py-10 px-4')}>
+      <div className={cn(!portalMode && 'max-w-2xl mx-auto', portalMode && 'max-w-3xl')}>
+
+        {isLoggedIn && !portalMode && (
+          <Link
+            href={href('/patient-portal/dashboard')}
+            className={cn(
+              'mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-700',
+              isRTL && 'flex-row-reverse',
+            )}
+          >
+            {isRTL ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            {isRTL ? 'العودة للبوابة' : 'Back to Patient Portal'}
+          </Link>
+        )}
+
+        {authenticated && patient && (
+          <div className={cn(
+            'mb-6 flex items-center gap-3 rounded-2xl border border-primary/25 bg-soft-blue px-4 py-3',
+            isRTL && 'flex-row-reverse',
+          )}>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white font-bold">
+              {patient.name.charAt(0)}
+            </div>
+            <div className={cn('min-w-0 flex-1', isRTL && 'text-right')}>
+              <p className="text-sm font-bold text-deep-blue">
+                {isRTL ? `تحجز كـ ${patient.name}` : `Booking as ${patient.name}`}
+              </p>
+              <p className="text-xs text-gray-500">{patient.phone}</p>
+            </div>
+            <span className="shrink-0 rounded-full bg-green-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-green-700">
+              {isRTL ? 'مسجّل' : 'Signed in'}
+            </span>
+          </div>
+        )}
 
         {/* Page header */}
-        <div className="text-center mb-10">
+        <div className={cn('mb-8', portalMode ? (isRTL ? 'text-right' : '') : 'text-center mb-10')}>
           <h1
-            className="text-3xl md:text-4xl font-bold text-deep-blue mb-2"
+            className="text-2xl md:text-3xl font-bold text-deep-blue mb-2"
             style={{ fontFamily: 'Cormorant Garamond, serif' }}
           >
-            {t('title')}
+            {authenticated
+              ? (isRTL ? 'احجز موعداً جديداً' : 'Book a New Appointment')
+              : t('title')}
           </h1>
-          <p className="text-gray-500">{t('subtitle')}</p>
+          <p className="text-gray-500 text-sm">
+            {authenticated
+              ? (isRTL ? 'اختر الخدمة والطبيب والوقت — سيتم ربط الحجز بحسابك تلقائياً' : 'Choose service, doctor, and time — linked to your account automatically')
+              : t('subtitle')}
+          </p>
         </div>
 
         {/* Stepper */}
         <div className="relative flex items-center justify-between mb-8">
-          {/* Background line */}
           <div className="absolute top-4 left-0 right-0 h-0.5 bg-gray-200 z-0" />
-          {/* Progress line */}
           <div
             className="absolute top-4 left-0 h-0.5 bg-primary z-0 transition-all duration-500"
-            style={{ width: `${((step - 1) / (steps.length - 1)) * 100}%` }}
+            style={{ width: `${((currentDisplay - 1) / (steps.length - 1)) * 100}%` }}
           />
           {steps.map((label, i) => (
             <div key={label} className="flex flex-col items-center relative z-10">
               <div
                 className={cn(
                   'w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all',
-                  i + 1 < step  ? 'bg-primary text-white'
-                  : i + 1 === step ? 'bg-primary text-white ring-4 ring-soft-blue'
+                  i + 1 < currentDisplay  ? 'bg-primary text-white'
+                  : i + 1 === currentDisplay ? 'bg-primary text-white ring-4 ring-soft-blue'
                   : 'bg-white border-2 border-gray-200 text-gray-400'
                 )}
               >
-                {i + 1 < step ? <CheckCircle size={15} /> : i + 1}
+                {i + 1 < currentDisplay ? <CheckCircle size={15} /> : i + 1}
               </div>
               <span className={cn(
                 'text-[10px] mt-1.5 hidden md:block font-medium',
-                i + 1 === step ? 'text-primary' : 'text-gray-400'
+                i + 1 === currentDisplay ? 'text-primary' : 'text-gray-400'
               )}>
                 {label}
               </span>
@@ -321,7 +470,6 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
                     onNext={() => setStep(2)}
                     nextDisabled={!service}
                     isRTL={isRTL}
-                    t={t}
                     hidePrev
                   />
                 </div>
@@ -364,7 +512,6 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
                     onPrev={() => setStep(1)}
                     onNext={() => setStep(3)}
                     isRTL={isRTL}
-                    t={t}
                   />
                 </div>
               )}
@@ -436,16 +583,16 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
 
                   <NavRow
                     onPrev={() => setStep(2)}
-                    onNext={() => setStep(4)}
+                    onNext={goAfterDateTime}
                     nextDisabled={!slot}
+                    nextLabel={authenticated ? (isRTL ? 'المراجعة ←' : 'Review →') : undefined}
                     isRTL={isRTL}
-                    t={t}
                   />
                 </div>
               )}
 
-              {/* ── STEP 4: Patient Details ─────────────────────────── */}
-              {step === 4 && (
+              {/* ── STEP 4: Patient Details (guests only) ───────────── */}
+              {step === 4 && !authenticated && (
                 <div>
                   <StepHeading num={4} label={steps[3]} />
                   <div className="space-y-4">
@@ -492,7 +639,6 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
                     nextDisabled={!form.name || !form.phone}
                     nextLabel={isRTL ? 'المراجعة' : 'Review →'}
                     isRTL={isRTL}
-                    t={t}
                   />
                 </div>
               )}
@@ -500,7 +646,7 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
               {/* ── STEP 5: Confirm ─────────────────────────────────── */}
               {step === 5 && (
                 <div>
-                  <StepHeading num={5} label={steps[4]} />
+                  <StepHeading num={currentDisplay} label={steps[steps.length - 1]} />
                   <div className="bg-dental-surface rounded-2xl p-6 space-y-3 mb-6">
                     <h3 className="font-bold text-dark-text mb-1">
                       {isRTL ? 'ملخص الحجز' : 'Appointment Summary'}
@@ -510,8 +656,8 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
                       { label: isRTL ? 'الطبيب'  : 'Doctor',  value: doctor === 'any' ? (isRTL ? 'أي طبيب متاح' : 'Any Available Doctor') : (doctor as Doctor)?.name },
                       { label: isRTL ? 'التاريخ' : 'Date',    value: formatDate(date, 'dd MMM yyyy', locale) },
                       { label: isRTL ? 'الوقت'   : 'Time',    value: slot ? formatTime(slot.start_time) : '—' },
-                      { label: isRTL ? 'المريض'  : 'Patient', value: form.name },
-                      { label: isRTL ? 'الهاتف'  : 'Phone',   value: form.phone },
+                      { label: isRTL ? 'المريض'  : 'Patient', value: authenticated ? patient?.name : form.name },
+                      { label: isRTL ? 'الهاتف'  : 'Phone',   value: authenticated ? patient?.phone : form.phone },
                     ].map((row) => row.value && (
                       <div key={row.label} className={cn(
                         'flex items-center justify-between border-b border-gray-100 pb-3 last:border-0 last:pb-0',
@@ -523,18 +669,35 @@ export default function BookingWizard({ preServiceId, preDoctorId, rescheduleId 
                     ))}
                   </div>
 
+                  {authenticated && (
+                    <div className="mb-6">
+                      <label className="text-sm font-semibold text-dark-text mb-1.5 flex items-center gap-2">
+                        <MessageSquare size={13} />
+                        {t('notes')}
+                      </label>
+                      <textarea
+                        value={form.notes}
+                        onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                        rows={2}
+                        placeholder={t('notesPlaceholder')}
+                        className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 outline-none
+                                   focus:border-primary text-sm resize-none transition-colors"
+                      />
+                    </div>
+                  )}
+
                   {/* WhatsApp note */}
                   <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
                     <p className="text-green-700 text-sm font-medium">
                       📱 {isRTL
-                        ? `سيتم إرسال تأكيد واتساب إلى ${form.phone} خلال 30 دقيقة`
-                        : `WhatsApp confirmation will be sent to ${form.phone} within 30 minutes`}
+                        ? `سيتم إرسال تأكيد واتساب إلى ${authenticated ? patient?.phone : form.phone} خلال 30 دقيقة`
+                        : `WhatsApp confirmation will be sent to ${authenticated ? patient?.phone : form.phone} within 30 minutes`}
                     </p>
                   </div>
 
                   <div className={cn('flex gap-3 justify-end', isRTL && 'flex-row-reverse')}>
                     <button
-                      onClick={() => setStep(4)}
+                      onClick={goBackFromConfirm}
                       className="px-6 py-2.5 rounded-xl border border-gray-200 text-gray-600
                                  font-semibold text-sm hover:bg-gray-50 transition-colors"
                     >
@@ -605,9 +768,9 @@ function DoctorOption({ selected, onClick, name, sub, image, avatar }: {
   );
 }
 
-function Field({ label, value, onChange, placeholder, required, type = 'text' }: {
+function Field({ label, value, onChange, placeholder, required, type = 'text', readOnly }: {
   label: string; value: string; onChange: (v: string) => void;
-  placeholder?: string; required?: boolean; type?: string;
+  placeholder?: string; required?: boolean; type?: string; readOnly?: boolean;
 }) {
   return (
     <div>
@@ -617,20 +780,24 @@ function Field({ label, value, onChange, placeholder, required, type = 'text' }:
       <input
         type={type}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        readOnly={readOnly}
+        onChange={(e) => !readOnly && onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 outline-none
-                   focus:border-primary text-sm transition-colors"
+        className={cn(
+          'w-full border-2 border-gray-200 rounded-xl px-4 py-3 outline-none text-sm transition-colors',
+          readOnly ? 'bg-gray-50 text-gray-600 cursor-default' : 'focus:border-primary',
+        )}
       />
     </div>
   );
 }
 
-function NavRow({ onPrev, onNext, nextDisabled, nextLabel, hidePrev, isRTL, t }: {
+function NavRow({ onPrev, onNext, nextDisabled, nextLabel, hidePrev, isRTL }: {
   onPrev?: () => void; onNext?: () => void;
   nextDisabled?: boolean; nextLabel?: string;
-  hidePrev?: boolean; isRTL: boolean; t: any;
+  hidePrev?: boolean; isRTL: boolean;
 }) {
+  const tc = useTranslations('common');
   return (
     <div className={cn('flex gap-3 justify-end mt-8', isRTL && 'flex-row-reverse')}>
       {!hidePrev && onPrev && (
@@ -640,7 +807,7 @@ function NavRow({ onPrev, onNext, nextDisabled, nextLabel, hidePrev, isRTL, t }:
                      text-gray-600 font-semibold text-sm hover:bg-gray-50 transition-colors"
         >
           {isRTL ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-          {t('common.back')}
+          {tc('back')}
         </button>
       )}
       {onNext && (
@@ -654,7 +821,7 @@ function NavRow({ onPrev, onNext, nextDisabled, nextLabel, hidePrev, isRTL, t }:
               : 'bg-primary hover:bg-primary-700 text-white'
           )}
         >
-          {nextLabel || t('common.next')}
+          {nextLabel || tc('next')}
           {isRTL ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
         </button>
       )}

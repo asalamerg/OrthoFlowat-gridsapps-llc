@@ -132,18 +132,27 @@ class AppointmentController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'date'       => 'required|date',
-            'start_time' => 'required',
-            'doctor_id'  => 'nullable|exists:doctors,id',
-            'patient_id' => 'nullable|exists:patients,id',
-            'status'     => 'required|in:' . implode(',', Appointment::STATUSES),
+        $validated = $request->validate([
+            'date'               => 'required|date',
+            'start_time'         => 'required',
+            'end_time'           => 'nullable',
+            'doctor_id'          => 'nullable|exists:doctors,id',
+            'patient_id'         => 'nullable|exists:patients,id',
+            'related_service_id' => 'nullable|exists:services,id',
+            'consultant_id'      => 'nullable|exists:consultants,id',
+            'status'             => 'required|in:' . implode(',', Appointment::STATUSES),
+            'source'             => 'nullable|string|max:100',
+            'meeting_link'       => 'nullable|url|max:500',
+            'notes'              => 'nullable|string|max:2000',
+            'client_name'        => 'nullable|string|max:255',
+            'client_email'       => 'nullable|email|max:255',
+            'client_phone'       => 'nullable|string|max:50',
         ]);
 
         try {
             DB::beginTransaction();
 
-            $data = $request->except('_token');
+            $data = $validated;
 
             // Auto-calculate end_time from doctor's consultation_duration if missing
             if (empty($data['end_time']) && !empty($data['start_time']) && !empty($data['doctor_id'])) {
@@ -197,15 +206,26 @@ class AppointmentController extends Controller
             return redirect()->route('appointments.index');
         }
 
-        $request->validate([
-            'date'       => 'required|date',
-            'start_time' => 'required',
-            'status'     => 'required|in:' . implode(',', Appointment::STATUSES),
+        $validated = $request->validate([
+            'date'               => 'required|date',
+            'start_time'         => 'required',
+            'end_time'           => 'nullable',
+            'doctor_id'          => 'nullable|exists:doctors,id',
+            'patient_id'         => 'nullable|exists:patients,id',
+            'related_service_id' => 'nullable|exists:services,id',
+            'consultant_id'      => 'nullable|exists:consultants,id',
+            'status'             => 'required|in:' . implode(',', Appointment::STATUSES),
+            'source'             => 'nullable|string|max:100',
+            'meeting_link'       => 'nullable|url|max:500',
+            'notes'              => 'nullable|string|max:2000',
+            'client_name'        => 'nullable|string|max:255',
+            'client_email'       => 'nullable|email|max:255',
+            'client_phone'       => 'nullable|string|max:50',
         ]);
 
         try {
             DB::beginTransaction();
-            $appointment->update($request->except('_token'));
+            $appointment->update($validated);
             DB::commit();
             Alert::success(__('Appointments'), __('lang.updated_successfully'));
             return redirect()->route('appointments.index');

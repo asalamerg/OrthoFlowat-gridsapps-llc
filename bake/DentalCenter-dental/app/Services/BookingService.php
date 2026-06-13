@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Appointment;
 use App\Models\Lead;
+use App\Models\TimeSlot;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,26 @@ class BookingService
             // ── Validate slot availability ────────────────────────────────
             if ($resource && !empty($data['date']) && !empty($data['start_time']) && !empty($data['end_time'])) {
                 $this->assertSlotAvailable($resource, $data['date'], $data['start_time'], $data['end_time']);
+            }
+
+            // ── Lock and claim the TimeSlot if pre-generated ─────────────
+            $timeSlot = null;
+            if (!empty($data['date']) && !empty($data['start_time']) && !empty($data['end_time'])) {
+                $doctorId = $data['doctor_id'] ?? ($resource ? $resource->id : null);
+                if ($doctorId) {
+                    $timeSlot = TimeSlot::where('doctor_id', $doctorId)
+                        ->where('date', $data['date'])
+                        ->where('start_time', $data['start_time'])
+                        ->where('end_time', $data['end_time'])
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($timeSlot && $timeSlot->status !== 'available') {
+                        throw new Exception(
+                            "The slot {$data['start_time']}–{$data['end_time']} on {$data['date']} is already booked."
+                        );
+                    }
+                }
             }
 
             // ── Auto-create lead for guest bookings (no patient_id) ───────
@@ -69,6 +90,11 @@ class BookingService
             ];
 
             $appointment = Appointment::create($data);
+
+            // ── Mark TimeSlot as booked ────────────────────────────────────
+            if ($timeSlot && $timeSlot->status === 'available') {
+                $timeSlot->markBooked($appointment);
+            }
 
             // ── Dispatch WhatsApp confirmation (non-blocking) ─────────────
             if (!empty($appointment->patient_id) || !empty($appointment->client_phone)) {

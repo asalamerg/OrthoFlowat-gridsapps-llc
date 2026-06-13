@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import {
-  LayoutDashboard, Calendar, FileText, Gift, UserCircle,
-  LogOut, ChevronRight, ChevronLeft, User, Home
+  LayoutDashboard, Calendar, CalendarPlus, FileText, Gift, UserCircle,
+  LogOut, ChevronRight, ChevronLeft, User, Home, TriangleAlert, Mail
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/utils';
@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 const navItems = [
   { icon: LayoutDashboard, keyLabel: 'dashboard',    path: '/patient-portal/dashboard'    },
   { icon: Calendar,        keyLabel: 'appointments', path: '/patient-portal/appointments' },
+  { icon: CalendarPlus,    keyLabel: 'bookNow',      path: '/patient-portal/book'         },
   { icon: FileText,        keyLabel: 'invoices',     path: '/patient-portal/invoices'     },
   { icon: Gift,            keyLabel: 'rewards',      path: '/patient-portal/rewards'      },
   { icon: UserCircle,      keyLabel: 'profile',      path: '/patient-portal/profile'      },
@@ -21,6 +22,7 @@ const navItems = [
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const t        = useTranslations('portal');
+  const tc       = useTranslations('common');
   const locale   = useLocale();
   const isRTL    = locale === 'ar';
   const pathname = usePathname();
@@ -29,12 +31,13 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
   const href = (p: string) => isRTL ? `/ar${p}` : p;
 
-  // Auth guard
+  // Auth guard — wait for cookie rehydration before deciding
   useEffect(() => {
-    if (!isLoading && !isLoggedIn) {
-      router.push(href('/patient-portal'));
+    if (isLoading) return;
+    if (!isLoggedIn) {
+      router.replace(href('/patient-portal'));
     }
-  }, [isLoading, isLoggedIn]);
+  }, [isLoading, isLoggedIn, router, isRTL]);
 
   if (isLoading) {
     return (
@@ -134,7 +137,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                        hover:bg-white/8 hover:text-white transition-all text-sm"
           >
             <LogOut size={16} />
-            {t('common.logout' as any) || (isRTL ? 'تسجيل الخروج' : 'Logout')}
+            {tc('logout')}
           </button>
         </div>
       </aside>
@@ -167,6 +170,29 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
             ))}
           </div>
         </div>
+
+        {/* Activation pending banner */}
+        {patient?.status === 'pending' && (
+          <div className="bg-amber-50 border-b border-amber-200 px-6 py-3">
+            <div className="max-w-5xl mx-auto flex items-center gap-3 text-amber-800 text-sm">
+              <TriangleAlert size={18} className="shrink-0" />
+              <span className="flex-1">
+                {isRTL
+                  ? 'حسابك لم يتم تفعيله بعد. يرجى التحقق من بريدك الإلكتروني لتفعيل حسابك.'
+                  : 'Your account is not yet activated. Please check your email to activate your account.'}
+              </span>
+              {patient?.email && (
+                <Link
+                  href={href('/patient-portal/activate')}
+                  className="flex items-center gap-1.5 text-amber-900 font-semibold hover:underline shrink-0"
+                >
+                  <Mail size={16} />
+                  {isRTL ? 'إعادة إرسال التفعيل' : 'Resend Activation'}
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Page content */}
         <main className="flex-1 p-6 md:p-8 max-w-5xl w-full mx-auto">

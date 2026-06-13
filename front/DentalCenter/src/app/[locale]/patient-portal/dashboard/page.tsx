@@ -55,7 +55,7 @@ export default function DashboardPage() {
               </p>
             </div>
             <Link
-              href={href('/booking')}
+              href={href('/patient-portal/book')}
               className="shrink-0 bg-white text-primary font-bold px-5 py-2.5 rounded-xl
                          hover:bg-soft-blue transition-colors text-sm"
             >
@@ -146,7 +146,7 @@ export default function DashboardPage() {
               <Calendar size={36} className="mx-auto mb-2 text-gray-300" />
               <p className="text-gray-400 text-sm">{t('noAppointments')}</p>
               <Link
-                href={href('/booking')}
+                href={href('/patient-portal/book')}
                 className="mt-3 inline-block text-primary text-sm font-medium hover:underline"
               >
                 {t('bookNow')}

@@ -18,10 +18,12 @@ class Patient extends Authenticatable
     ];
 
     protected $casts = [
-        'birth_date'   => 'date',
-        'total_points' => 'integer',
-        'custom_meta'  => 'array',
-        'clinical_data' => 'array',
+        'birth_date'                  => 'date',
+        'total_points'                => 'integer',
+        'custom_meta'                 => 'array',
+        'clinical_data'               => 'array',
+        'activation_token_expires_at' => 'datetime',
+        'activated_at'                => 'datetime',
     ];
 
     public static $rules = [
@@ -141,11 +143,69 @@ class Patient extends Authenticatable
         return $transaction;
     }
 
+    // ── Activation ────────────────────────────────────────────────────────
+
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === 'pending';
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === 'rejected';
+    }
+
+    public function generateActivationToken(): string
+    {
+        $this->activation_token = bin2hex(random_bytes(32));
+        $this->activation_token_expires_at = now()->addHours(48);
+        $this->save();
+        return $this->activation_token;
+    }
+
+    public function activate(): void
+    {
+        $this->status = 'active';
+        $this->activation_token = null;
+        $this->activation_token_expires_at = null;
+        $this->activated_at = now();
+        $this->save();
+    }
+
+    public function hasValidActivationToken(string $token): bool
+    {
+        if (!$this->activation_token || !$this->activation_token_expires_at) {
+            return false;
+        }
+        if ($this->status === 'active') {
+            return false;
+        }
+        if (now()->gt($this->activation_token_expires_at)) {
+            return false;
+        }
+        return hash_equals($this->activation_token, $token);
+    }
+
     // ── Scopes ────────────────────────────────────────────────────────────
 
     public function scopeActive($q)
     {
         return $q->where('status', 'active');
+    }
+
+    public function scopePending($q)
+    {
+        return $q->where('status', 'pending');
+    }
+
+    public function scopeRejected($q)
+    {
+        return $q->where('status', 'rejected');
     }
 
     public function scopeSelection($q)

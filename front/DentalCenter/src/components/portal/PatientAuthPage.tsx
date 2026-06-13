@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, LoaderCircle, CircleAlert, CircleCheck, Mail } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/utils';
 
@@ -14,26 +14,41 @@ export default function PatientAuthPage() {
   const locale = useLocale();
   const isRTL  = locale === 'ar';
   const router = useRouter();
-  const { login, register } = useAuth();
+  const { login, register, isLoggedIn, isLoading } = useAuth();
 
-  const [mode,     setMode]     = useState<'login' | 'register'>('login');
-  const [showPw,   setShowPw]   = useState(false);
-  const [loading,  setLoading]  = useState(false);
-  const [error,    setError]    = useState('');
+  const [mode,          setMode]          = useState<'login' | 'register'>('login');
+  const [showPw,        setShowPw]        = useState(false);
+  const [loading,       setLoading]       = useState(false);
+  const [error,         setError]         = useState('');
+  const [activationSent, setActivationSent] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState('');
 
   const [loginForm, setLoginForm] = useState({ login: '', password: '' });
   const [regForm,   setRegForm]   = useState({ name: '', phone: '', email: '', password: '' });
 
   const href = (p: string) => isRTL ? `/ar${p}` : p;
 
+  useEffect(() => {
+    if (!isLoading && isLoggedIn) {
+      router.replace(href('/patient-portal/dashboard'));
+    }
+  }, [isLoading, isLoggedIn, router, isRTL]);
+
   const handleLogin = async () => {
     if (!loginForm.login || !loginForm.password) return;
     setLoading(true); setError('');
     try {
       await login(loginForm.login, loginForm.password);
-      router.push(href('/patient-portal/dashboard'));
+      router.replace(href('/patient-portal/dashboard'));
     } catch (err: any) {
-      setError(err?.response?.data?.message || (isRTL ? 'خطأ في البيانات' : 'Invalid credentials'));
+      const status = err?.response?.status;
+      const msg = err?.response?.data?.message || '';
+
+      if (status === 403) {
+        setError(msg);
+      } else {
+        setError(msg || (isRTL ? 'خطأ في البيانات' : 'Invalid credentials'));
+      }
     } finally {
       setLoading(false);
     }
@@ -43,14 +58,69 @@ export default function PatientAuthPage() {
     if (!regForm.name || !regForm.phone || !regForm.password) return;
     setLoading(true); setError('');
     try {
-      await register(regForm);
-      router.push(href('/patient-portal/dashboard'));
+      const result = await register(regForm);
+
+      if (result.needsActivation) {
+        setRegisteredEmail(regForm.email || '');
+        setActivationSent(true);
+      } else {
+        router.replace(href('/patient-portal/dashboard'));
+      }
     } catch (err: any) {
       setError(err?.response?.data?.message || (isRTL ? 'حدث خطأ' : 'Registration failed'));
     } finally {
       setLoading(false);
     }
   };
+
+  // ── Activation success screen ───────────────────────────────────────────
+  if (activationSent) {
+    return (
+      <div className="min-h-screen bg-dental-surface flex items-center justify-center px-4 py-16">
+        <div className="w-full max-w-md">
+          <div className="bg-white rounded-3xl p-8 shadow-card border border-gray-100 text-center">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
+              <Mail size={32} className="text-green-600" />
+            </div>
+            <h2 className="text-2xl font-bold text-deep-blue mb-2">
+              {isRTL ? 'تم إنشاء حسابك بنجاح!' : 'Account Created Successfully!'}
+            </h2>
+            <p className="text-gray-500 text-sm mb-6">
+              {isRTL
+                ? `لقد أرسلنا رابط التفعيل إلى ${registeredEmail || 'بريدك الإلكتروني'}. يرجى التحقق من بريدك الإلكتروني وتفعيل حسابك.`
+                : `We've sent an activation link to ${registeredEmail || 'your email'}. Please check your inbox and activate your account.`
+              }
+            </p>
+            <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-6 text-left" dir="ltr">
+              <p className="text-xs text-blue-700 font-medium mb-1">
+                {isRTL ? 'تعليمات:' : 'Steps:'}
+              </p>
+              <ol className="text-xs text-blue-600 space-y-1 list-decimal ml-4">
+                <li>{isRTL ? 'افتح بريدك الإلكتروني' : 'Open your email inbox'}</li>
+                <li>{isRTL ? 'ابحث عن رسالة التفعيل منا' : 'Find the activation email from us'}</li>
+                <li>{isRTL ? 'انقر على رابط التفعيل' : 'Click the activation link'}</li>
+                <li>{isRTL ? 'سجل الدخول إلى حسابك' : 'Log in to your account'}</li>
+              </ol>
+            </div>
+            <button
+              onClick={() => { setActivationSent(false); setMode('login'); }}
+              className="w-full bg-primary hover:bg-primary-700 text-white font-bold py-3 rounded-xl text-sm transition-colors"
+            >
+              {isRTL ? 'انتقل إلى تسجيل الدخول' : 'Go to Login'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoading || isLoggedIn) {
+    return (
+      <div className="min-h-screen bg-dental-surface flex items-center justify-center">
+        <LoaderCircle className="animate-spin text-primary" size={36} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-dental-surface flex items-center justify-center px-4 py-16">
@@ -104,7 +174,7 @@ export default function PatientAuthPage() {
                 className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700
                            rounded-xl px-4 py-3 mb-5 text-sm"
               >
-                <AlertCircle size={15} />
+                <CircleAlert size={15} />
                 {error}
               </motion.div>
             )}
@@ -161,7 +231,7 @@ export default function PatientAuthPage() {
                              py-3 rounded-xl text-base flex items-center justify-center gap-2
                              transition-colors disabled:opacity-60"
                 >
-                  {loading && <Loader2 size={18} className="animate-spin" />}
+                  {loading && <LoaderCircle size={18} className="animate-spin" />}
                   {t('loginBtn')}
                 </button>
               </motion.div>
@@ -192,6 +262,12 @@ export default function PatientAuthPage() {
                     </button>
                   </div>
                 </div>
+                {regForm.email && (
+                  <p className="text-xs text-gray-400 flex items-center gap-1">
+                    <Mail size={12} />
+                    {isRTL ? 'سيتم إرسال رابط التفعيل إلى بريدك الإلكتروني' : 'An activation link will be sent to your email'}
+                  </p>
+                )}
                 <button
                   onClick={handleRegister}
                   disabled={loading || !regForm.name || !regForm.phone || !regForm.password}
@@ -199,7 +275,7 @@ export default function PatientAuthPage() {
                              py-3 rounded-xl text-base flex items-center justify-center gap-2
                              transition-colors disabled:opacity-60"
                 >
-                  {loading && <Loader2 size={18} className="animate-spin" />}
+                  {loading && <LoaderCircle size={18} className="animate-spin" />}
                   {t('createAccount')}
                 </button>
               </motion.div>

@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Calendar, Clock, User, Loader2 } from 'lucide-react';
-import { getPatientAppointments } from '@/lib/api';
+import { getPatientAppointments, claimPatientAppointment } from '@/lib/api';
 import { cn, formatDate, formatTime, statusColors } from '@/lib/utils';
 import PortalLayout from '@/components/portal/PortalLayout';
 
@@ -15,10 +16,29 @@ export default function AppointmentsPage() {
   const isRTL  = locale === 'ar';
   const href   = (p: string) => isRTL ? `/ar${p}` : p;
 
+  const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
+  const [claimDone, setClaimDone] = useState(false);
+
+  useEffect(() => {
+    const urlClaim = searchParams.get('claim');
+    const pendingId = urlClaim
+      || (typeof window !== 'undefined' ? sessionStorage.getItem('patient_last_booking_id') : null);
+    if (!pendingId || claimDone) return;
+
+    claimPatientAppointment(Number(pendingId))
+      .catch(() => { /* route may be unavailable on older API */ })
+      .finally(() => {
+        if (!urlClaim) sessionStorage.removeItem('patient_last_booking_id');
+        setClaimDone(true);
+        queryClient.invalidateQueries({ queryKey: ['patient-appointments'] });
+        queryClient.invalidateQueries({ queryKey: ['patient-dashboard'] });
+      });
+  }, [claimDone, searchParams, queryClient]);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['patient-appointments'],
+    queryKey: ['patient-appointments', claimDone],
     queryFn:  () => getPatientAppointments({ per_page: 50 }).then(r => r.data?.data?.appointments ?? []),
   });
 
@@ -37,7 +57,7 @@ export default function AppointmentsPage() {
             {t('appointments')}
           </h1>
           <Link
-            href={href('/booking')}
+            href={href('/patient-portal/book')}
             className="bg-primary text-white font-semibold px-5 py-2.5 rounded-xl text-sm
                        hover:bg-primary-700 transition-colors"
           >
@@ -81,7 +101,7 @@ export default function AppointmentsPage() {
                   : (isRTL ? 'لا توجد مواعيد سابقة' : 'No past appointments')}
               </p>
               {tab === 'upcoming' && (
-                <Link href={href('/booking')} className="mt-3 inline-block text-primary font-medium text-sm hover:underline">
+                <Link href={href('/patient-portal/book')} className="mt-3 inline-block text-primary font-medium text-sm hover:underline">
                   {t('bookNow')}
                 </Link>
               )}
@@ -130,7 +150,7 @@ export default function AppointmentsPage() {
                     </span>
                     {appt.status === 'pending' && (
                       <Link
-                        href={href(`/booking?reschedule=${appt.id}`)}
+                        href={href(`/patient-portal/book?reschedule=${appt.id}`)}
                         className="text-xs border border-gray-200 text-gray-600 font-medium
                                    px-3 py-1.5 rounded-lg hover:border-primary hover:text-primary transition-colors"
                       >

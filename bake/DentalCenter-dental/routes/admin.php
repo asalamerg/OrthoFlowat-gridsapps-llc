@@ -377,6 +377,8 @@ Route::group([
         Route::get('patients/{patient}/points', [PatientController::class, 'showPoints'])->name('patients.points');
         Route::post('patients/{patient}/award-points', [PatientController::class, 'awardPoints'])->name('patients.award-points');
         Route::post('patients/{patient}/deduct-points', [PatientController::class, 'deductPoints'])->name('patients.deduct-points');
+        Route::post('patients/{patient}/activate', [PatientController::class, 'activatePatient'])->name('patients.activate');
+        Route::post('patients/{patient}/reject', [PatientController::class, 'rejectPatient'])->name('patients.reject');
         // ==========================
         // End Patients Routes
         // ==========================

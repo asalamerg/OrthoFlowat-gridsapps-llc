@@ -1,14 +1,14 @@
 @extends('layoutes.admin.mastar')
-@section('title', 'Appointments')
+@section('title', __('appointments.plural'))
 
 @section('bredcrumb')
 <div class="page-title">
     <div class="row align-items-center">
-        <div class="col-6"><h3>Appointments</h3></div>
+        <div class="col-6"><h3>{{ __('appointments.plural') }}</h3></div>
         <div class="col-6">
             <ol class="breadcrumb justify-content-end">
-                <li class="breadcrumb-item"><a href="{{ route('admin.dashbord') }}">Dashboard</a></li>
-                <li class="breadcrumb-item active">Appointments</li>
+                <li class="breadcrumb-item"><a href="{{ route('admin.dashbord') }}">{{ __('lang.dashboard') }}</a></li>
+                <li class="breadcrumb-item active">{{ __('appointments.plural') }}</li>
             </ol>
         </div>
     </div>
@@ -33,120 +33,68 @@
 @stop
 
 @section('content')
-@php
-    $safeLang = function ($key) {
-        $value = __($key);
-        if (is_array($value)) {
-            return $key;
-        }
-
-        return is_scalar($value) ? (string) $value : $key;
-    };
-
-    $safeText = function ($value, $fallback = '—') {
-        if (is_string($value) || is_numeric($value)) {
-            return (string) $value;
-        }
-
-        if (is_array($value)) {
-            $first = reset($value);
-            return (is_string($first) || is_numeric($first)) ? (string) $first : $fallback;
-        }
-
-        if ($value instanceof \Illuminate\Support\Collection) {
-            $first = $value->first();
-            return (is_string($first) || is_numeric($first)) ? (string) $first : $fallback;
-        }
-
-        return $fallback;
-    };
-
-    $safeUrl = function ($value) {
-        if (is_string($value)) {
-            return $value;
-        }
-
-        if (is_array($value)) {
-            if (isset($value['url']) && is_string($value['url'])) {
-                return $value['url'];
-            }
-
-            $first = reset($value);
-            return is_string($first) ? $first : '#';
-        }
-
-        return '#';
-    };
-@endphp
 <div class="container-fluid">
 
     {{-- Status tab filter --}}
     <div class="mb-2 d-flex align-items-center flex-wrap" style="gap:.4rem;">
-        <a href="{{ $safeUrl(route('appointments.index')) }}"
+        <a href="{{ route('appointments.index') }}"
            class="status-tab {{ !request('status') ? 'active' : '' }}">
-            {{ $safeLang('All') }}
+            {{ __('lang.all') }}
         </a>
-        @foreach([
-            ['pending',     'Pending'],
-            ['confirmed',   'Confirmed'],
-            ['completed',   'Completed'],
-            ['no_show',     'No Show'],
-            ['cancelled',   'Cancelled'],
-            ['rescheduled', 'Rescheduled'],
-        ] as [$st, $label])
-        <a href="{{ $safeUrl(route('appointments.index', ['status' => $st] + request()->except('status','page'))) }}"
+        @foreach(\App\Models\Appointment::STATUSES as $st)
+        <a href="{{ route('appointments.index', ['status' => $st] + request()->except('status','page')) }}"
            class="status-tab {{ request('status') === $st ? 'active' : '' }}">
-            {{ $safeLang($label) }}
+            {{ __('appointments.status.' . $st) ?? ucfirst(str_replace('_', ' ', $st)) }}
         </a>
         @endforeach
 
         {{-- Calendar view button --}}
-        <a href="{{ $safeUrl(route('appointments.calendar')) }}"
-           class="btn btn-sm btn-outline-primary ml-auto">
-            <i class="fas fa-calendar-alt mr-1"></i>{{ $safeLang('Calendar View') }}
+        <a href="{{ route('appointments.calendar') }}"
+           class="btn btn-sm btn-outline-primary ms-auto">
+            <i class="fas fa-calendar-alt me-1"></i>{{ __('lang.calendar') ?? 'Calendar View' }}
         </a>
     </div>
 
     {{-- Search + date filter --}}
     <div class="card mb-1">
         <div class="card-body py-2">
-            <form method="GET" action="{{ $safeUrl(route('appointments.index')) }}" class="row g-2 align-items-end">
+            <form method="GET" action="{{ route('appointments.index') }}" class="row g-2 align-items-end">
                 @if(request('status'))
                 <input type="hidden" name="status" value="{{ request('status') }}">
                 @endif
                 <div class="col-md-3">
                     <input type="text" name="search" class="form-control form-control-sm"
-                           placeholder="{{ $safeLang('Patient name or phone...') }}"
-                           value="{{ $safeText(request('search'), '') }}">
+                           placeholder="{{ __('appointments.search_placeholder') ?? 'Patient name or phone...' }}"
+                           value="{{ request('search', '') }}">
                 </div>
                 <div class="col-md-2">
                     <select name="doctor_id" class="form-control form-control-sm">
-                        <option value="">{{ $safeLang('All doctors') }}</option>
+                        <option value="">{{ __('lang.all_doctors') ?? 'All doctors' }}</option>
                         @foreach($doctors as $doctor)
                         <option value="{{ $doctor->id }}" {{ request('doctor_id') == $doctor->id ? 'selected' : '' }}>
-                            {{ $safeText($doctor->name, 'Doctor') }}
+                            {{ $doctor->name }}
                         </option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-2">
                     <input type="date" name="date_from" class="form-control form-control-sm"
-                           value="{{ $safeText(request('date_from'), '') }}">
+                           value="{{ request('date_from', '') }}">
                 </div>
                 <div class="col-md-2">
                     <input type="date" name="date_to" class="form-control form-control-sm"
-                           value="{{ $safeText(request('date_to'), '') }}">
+                           value="{{ request('date_to', '') }}">
                 </div>
                 <div class="col-md-3 d-flex" style="gap:.4rem;">
                     <button type="submit" class="btn btn-primary btn-sm px-3">
-                        <i class="fas fa-search mr-1"></i>{{ $safeLang('Filter') }}
+                        <i class="fas fa-search me-1"></i>{{ __('lang.filter') ?? 'Filter' }}
                     </button>
-                    <a href="{{ $safeUrl(route('appointments.index')) }}" class="btn btn-outline-secondary btn-sm px-3">
-                        {{ $safeLang('Reset') }}
+                    <a href="{{ route('appointments.index') }}" class="btn btn-outline-secondary btn-sm px-3">
+                        {{ __('lang.reset') }}
                     </a>
                     @can('create_appointments')
-                    <a href="{{ $safeUrl(route('appointments.create')) }}" class="btn btn-primary btn-sm px-3 ml-auto">
-                        <i class="fas fa-plus mr-1"></i>{{ $safeLang('New') }}
+                    <a href="{{ route('appointments.create') }}" class="btn btn-primary btn-sm px-3 ms-auto">
+                        <i class="fas fa-plus me-1"></i>{{ __('lang.add_new') ?? 'New' }}
                     </a>
                     @endcan
                 </div>
@@ -158,8 +106,8 @@
     <div class="card">
         <div class="card-header d-flex align-items-center justify-content-between">
             <h4 class="card-title mb-0">
-                {{ $safeLang('Appointments') }}
-                <span class="badge badge-primary ml-1">{{ $appointments->total() }}</span>
+                {{ __('appointments.plural') }}
+                <span class="badge badge-primary ms-1">{{ $appointments->total() }}</span>
             </h4>
         </div>
         <div class="card-body p-0">
@@ -167,20 +115,20 @@
                 <table class="table table-hover mb-0">
                     <thead class="thead-light">
                         <tr>
-                            <th>{{ $safeLang('Date / Time') }}</th>
-                            <th>{{ $safeLang('Patient') }}</th>
-                            <th>{{ $safeLang('Doctor') }}</th>
-                            <th>{{ $safeLang('Service') }}</th>
-                            <th>{{ $safeLang('Status') }}</th>
-                            <th>{{ $safeLang('Source') }}</th>
-                            <th>{{ $safeLang('Actions') }}</th>
+                            <th>{{ __('appointments.fields.date') ?? 'Date / Time' }}</th>
+                            <th>{{ __('patients.singular') ?? 'Patient' }}</th>
+                            <th>{{ __('doctors.singular') ?? 'Doctor' }}</th>
+                            <th>{{ __('services.singular') ?? 'Service' }}</th>
+                            <th>{{ __('appointments.fields.status') ?? 'Status' }}</th>
+                            <th>{{ __('patients.source') ?? 'Source' }}</th>
+                            <th>{{ __('lang.action') ?? 'Actions' }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($appointments as $appt)
                         <tr>
                             <td>
-                                <div class="font-weight-bold" style="font-size:.88rem;">
+                                <div class="fw-bold" style="font-size:.88rem;">
                                     {{ $appt->date?->format('d M Y') }}
                                 </div>
                                 @if($appt->start_time)
@@ -194,24 +142,24 @@
                             </td>
                             <td>
                                 @if($appt->patient)
-                                <div class="font-weight-bold" style="font-size:.88rem;">{{ $safeText($appt->patient->name) }}</div>
-                                <div class="small text-muted">{{ $safeText($appt->patient->phone) }}</div>
+                                <div class="fw-bold" style="font-size:.88rem;">{{ $appt->patient->name }}</div>
+                                <div class="small text-muted">{{ $appt->patient->phone }}</div>
                                 @elseif($appt->client_name)
-                                <div class="font-weight-bold" style="font-size:.88rem;">{{ $safeText($appt->client_name) }}</div>
-                                <div class="small text-muted">{{ $safeText($appt->client_phone) }}</div>
+                                <div class="fw-bold" style="font-size:.88rem;">{{ $appt->client_name }}</div>
+                                <div class="small text-muted">{{ $appt->client_phone }}</div>
                                 @else
                                 <span class="text-muted">—</span>
                                 @endif
                             </td>
-                            <td class="small">{{ $safeText($appt->doctor?->name) }}</td>
-                            <td class="small text-muted">{{ $safeText($appt->relatedService?->title) }}</td>
+                            <td class="small">{{ $appt->doctor?->name }}</td>
+                            <td class="small text-muted">{{ $appt->relatedService?->title }}</td>
                             <td>
                                 <span class="sp sp-{{ $appt->status }}">
-                                    {{ ucfirst(str_replace('_', ' ', $appt->status)) }}
+                                    {{ __('appointments.status.' . $appt->status) ?? ucfirst(str_replace('_', ' ', $appt->status)) }}
                                 </span>
                             </td>
                             <td class="small text-muted">
-                                {{ ucwords(str_replace('_', ' ', $safeText($appt->source))) }}
+                                {{ $appt->source ? ucwords(str_replace('_', ' ', $appt->source)) : '—' }}
                             </td>
                             <td>
                                 <div class="d-flex" style="gap:.25rem;">
@@ -219,9 +167,9 @@
 
                                     {{-- Confirm --}}
                                     @if($appt->status === 'pending')
-                                    <form method="POST" action="{{ $safeUrl(route('appointments.confirm', $appt->id)) }}">
+                                    <form method="POST" action="{{ route('appointments.confirm', $appt->id) }}" class="d-inline">
                                         @csrf
-                                        <button class="btn btn-sm btn-flat-secondary text-primary" title="{{ $safeLang('Confirm') }}">
+                                        <button class="btn btn-sm btn-flat-secondary text-primary" title="{{ __('appointments.confirm') ?? 'Confirm' }}">
                                             <i class="fas fa-check"></i>
                                         </button>
                                     </form>
@@ -229,36 +177,36 @@
 
                                     {{-- Complete --}}
                                     @if(in_array($appt->status, ['pending','confirmed']))
-                                    <form method="POST" action="{{ $safeUrl(route('appointments.complete', $appt->id)) }}">
+                                    <form method="POST" action="{{ route('appointments.complete', $appt->id) }}" class="d-inline">
                                         @csrf
-                                        <button class="btn btn-sm btn-flat-secondary text-success" title="{{ $safeLang('Complete') }}">
+                                        <button class="btn btn-sm btn-flat-secondary text-success" title="{{ __('appointments.complete') ?? 'Complete' }}">
                                             <i class="fas fa-check-double"></i>
                                         </button>
                                     </form>
 
                                     {{-- No Show --}}
-                                    <form method="POST" action="{{ $safeUrl(route('appointments.no-show', $appt->id)) }}">
+                                    <form method="POST" action="{{ route('appointments.no-show', $appt->id) }}" class="d-inline">
                                         @csrf
-                                        <button class="btn btn-sm btn-flat-secondary text-secondary" title="{{ $safeLang('No Show') }}">
+                                        <button class="btn btn-sm btn-flat-secondary text-secondary" title="{{ __('appointments.no_show') ?? 'No Show' }}">
                                             <i class="fas fa-user-slash"></i>
                                         </button>
                                     </form>
                                     @endif
 
                                     {{-- Edit --}}
-                                                <a href="{{ $safeUrl(route('appointments.edit', $appt->id)) }}"
-                                                    class="btn btn-sm btn-flat-secondary" title="{{ $safeLang('Edit') }}">
+                                    <a href="{{ route('appointments.edit', $appt->id) }}"
+                                       class="btn btn-sm btn-flat-secondary" title="{{ __('lang.edit') ?? 'Edit' }}">
                                         <i class="fas fa-edit"></i>
                                     </a>
                                     @endcan
 
                                     @can('delete_appointments')
                                     <form id="Row{{ $appt->id }}" method="POST"
-                                                                                    action="{{ $safeUrl(route('appointments.destroy', $appt->id)) }}" style="display:none;">
+                                          action="{{ route('appointments.destroy', $appt->id) }}" class="d-none">
                                         @csrf @method('DELETE')
                                     </form>
                                     <button class="btn btn-sm btn-flat-secondary text-danger remove_record"
-                                                                                        id="{{ $appt->id }}" title="{{ $safeLang('Delete') }}">
+                                            id="{{ $appt->id }}" title="{{ __('lang.delete') ?? 'Delete' }}">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                     @endcan
@@ -269,7 +217,7 @@
                         <tr>
                             <td colspan="7" class="text-center py-5 text-muted">
                                 <i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>
-                                {{ $safeLang('No appointments found.') }}
+                                {{ __('appointments.no_records') ?? 'No appointments found.' }}
                             </td>
                         </tr>
                         @endforelse

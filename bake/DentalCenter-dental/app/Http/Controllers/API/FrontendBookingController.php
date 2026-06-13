@@ -4,10 +4,15 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\BookingAttempt;
 use App\Models\Consultant;
 use App\Models\Doctor;
+use App\Models\DoctorVacation;
 use App\Models\Patient;
+use App\Models\Schedule;
 use App\Models\Services;
+use App\Models\TimeSlot;
+use Carbon\Carbon;
 use Laravel\Sanctum\PersonalAccessToken;
 use App\Services\AvailabilityService;
 use App\Services\BookingService;
@@ -77,22 +82,24 @@ class FrontendBookingController extends Controller
             $query = Doctor::with(['translations', 'schedules'])
                 ->active()
                 ->bookable()
-                // Must have at least one weekly schedule row or availability API returns zero slots forever.
                 ->whereHas('schedules');
 
             if ($serviceId) {
                 $query->whereHas('services', fn($q) => $q->where('services.id', $serviceId));
             }
 
-            $resources = $query->get()->map(fn($d) => [
-                'id'                   => $d->id,
-                'name'                 => $d->name,
-                'title'                => $d->title,
-                'specialty'            => $d->specialty,
-                'image'                => $d->image,
-                'slug'                 => $d->slug,
-                'consultation_duration' => $d->consultation_duration,
-                'experience_years'     => $d->experience_years,
+            $doctors = $query->get();
+            $doctors = $this->filterDoctorsWithAvailableSlots($doctors);
+
+            $resources = $doctors->map(fn($d) => [
+                'id'                    => $d->id,
+                'name'                  => $d->name,
+                'title'                 => $d->title,
+                'specialty'             => $d->specialty,
+                'image'                 => $d->image,
+                'slug'                  => $d->slug,
+                'consultation_duration'  => $d->consultation_duration,
+                'experience_years'      => $d->experience_years,
             ]);
         } else {
             $resources = Consultant::with('schedules')
@@ -106,6 +113,108 @@ class FrontendBookingController extends Controller
         }
 
         return response()->json(['status' => true, 'data' => $resources]);
+    }
+
+    /**
+     * Filter doctors to only those who have at least one available slot
+     * within the upcoming booking window.
+     */
+    private function filterDoctorsWithAvailableSlots($doctors): \Illuminate\Support\Collection
+    {
+        if ($doctors->isEmpty()) {
+            return $doctors;
+        }
+
+        $minDays = 1;
+        $maxDays = 30;
+        $checkDays = min($maxDays, 14); // check up to 14 days ahead for performance
+        $datesToCheck = [];
+        $today = Carbon::today();
+        for ($i = $minDays; $i <= $checkDays; $i++) {
+            $datesToCheck[] = $today->copy()->addDays($i)->format('Y-m-d');
+        }
+
+        $doctorIds = $doctors->pluck('id');
+
+        // Batch-load all schedules, appointments, and vacations
+        $schedulesByDoctor = Schedule::where('scheduleable_type', Doctor::class)
+            ->whereIn('scheduleable_id', $doctorIds)
+            ->get()
+            ->groupBy('scheduleable_id');
+
+        $appointmentsByDoctor = Appointment::whereIn('doctor_id', $doctorIds)
+            ->whereIn('date', $datesToCheck)
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->get()
+            ->groupBy('doctor_id');
+
+        $vacationsByDoctor = DoctorVacation::whereIn('doctor_id', $doctorIds)
+            ->whereIn('vacation_date', $datesToCheck)
+            ->get()
+            ->groupBy('doctor_id');
+
+        return $doctors->filter(function ($doctor) use (
+            $datesToCheck, $schedulesByDoctor, $appointmentsByDoctor, $vacationsByDoctor
+        ) {
+            $schedules = $schedulesByDoctor->get($doctor->id, collect());
+            $appointments = $appointmentsByDoctor->get($doctor->id, collect());
+            $vacations = $vacationsByDoctor->get($doctor->id, collect());
+
+            foreach ($datesToCheck as $date) {
+                $carbonDate = Carbon::parse($date);
+                $dayOfWeek = $carbonDate->dayOfWeek;
+
+                $schedule = $schedules->firstWhere('day_of_week', $dayOfWeek);
+                if (!$schedule) {
+                    continue;
+                }
+
+                // Full-day vacation
+                if ($vacations->where('vacation_date', $date)->whereNull('start_time')->isNotEmpty()) {
+                    continue;
+                }
+
+                $duration = (int) $schedule->duration;
+                $buffer = (int) ($schedule->buffer_time ?? 0);
+                $startTime = Carbon::parse($date . ' ' . Carbon::parse($schedule->start_time)->format('H:i'));
+                $endTime = Carbon::parse($date . ' ' . Carbon::parse($schedule->end_time)->format('H:i'));
+
+                if ($duration <= 0) {
+                    continue;
+                }
+
+                $current = $startTime->copy();
+
+                while ($current->copy()->addMinutes($duration)->lte($endTime)) {
+                    $slotEnd = $current->copy()->addMinutes($duration);
+
+                    // Check if any booked appointment overlaps this slot
+                    $overlapsAppointment = $appointments->contains(function ($appt) use ($current, $slotEnd) {
+                        $apptStart = $appt->start_time ? Carbon::parse($appt->date->format('Y-m-d') . ' ' . Carbon::parse($appt->start_time)->format('H:i')) : null;
+                        $apptEnd = $appt->end_time ? Carbon::parse($appt->date->format('Y-m-d') . ' ' . Carbon::parse($appt->end_time)->format('H:i')) : null;
+                        if (!$apptStart || !$apptEnd) return false;
+                        return $current->lt($apptEnd) && $slotEnd->gt($apptStart);
+                    });
+
+                    // Check if a partial vacation blocks this slot
+                    $blockedByVacation = $vacations->filter(function ($v) use ($date, $current, $slotEnd) {
+                        if (!$v->start_time || !$v->end_time) return false;
+                        if ($v->vacation_date !== $date) return false;
+                        $vacStart = Carbon::parse($v->vacation_date->format('Y-m-d') . ' ' . Carbon::parse($v->start_time)->format('H:i'));
+                        $vacEnd = Carbon::parse($v->vacation_date->format('Y-m-d') . ' ' . Carbon::parse($v->end_time)->format('H:i'));
+                        return $current->lt($vacEnd) && $slotEnd->gt($vacStart);
+                    })->isNotEmpty();
+
+                    if (!$overlapsAppointment && !$blockedByVacation) {
+                        return true; // at least one available slot found
+                    }
+
+                    $current->addMinutes($duration + $buffer);
+                }
+            }
+
+            return false;
+        })->values(); // reset keys
     }
 
     // ── 4. Available slots (now with vacation exclusion) ──────────────────
@@ -141,8 +250,14 @@ class FrontendBookingController extends Controller
         // Filter to only available slots for the public API response
         $availableSlots = array_values(array_filter(
             $slots,
-            fn($slot) => $slot['available'] === true
+            fn($slot) => ($slot['available'] ?? true) === true
         ));
+
+        // Ensure every slot includes explicit `available` for older frontends
+        $availableSlots = array_map(function ($slot) {
+            $slot['available'] = true;
+            return $slot;
+        }, $availableSlots);
 
         return response()->json([
             'status' => true,
@@ -162,7 +277,19 @@ class FrontendBookingController extends Controller
     public function submitBooking(Request $request): JsonResponse
     {
         $trustedPatientId = null;
-        if ($token = $request->bearerToken()) {
+        $authPatient = auth('api-patient')->user();
+
+        // Production portal routes use auth:sanctum; local routes use auth:api-patient.
+        if (!$authPatient instanceof Patient) {
+            $requestUser = $request->user();
+            if ($requestUser instanceof Patient) {
+                $authPatient = $requestUser;
+            }
+        }
+
+        if ($authPatient instanceof Patient) {
+            $trustedPatientId = $authPatient->id;
+        } elseif ($token = $request->bearerToken()) {
             $accessToken = PersonalAccessToken::findToken($token);
             if ($accessToken && $accessToken->tokenable instanceof Patient) {
                 $trustedPatientId = $accessToken->tokenable_id;
@@ -210,6 +337,12 @@ class FrontendBookingController extends Controller
 
             if ($trustedPatientId) {
                 $data['patient_id'] = $trustedPatientId;
+                $patient = Patient::find($trustedPatientId);
+                if ($patient) {
+                    $data['client_name']  = trim((string) ($data['client_name'] ?? '')) ?: $patient->name;
+                    $data['client_phone'] = trim((string) ($data['client_phone'] ?? '')) ?: $patient->phone;
+                    $data['client_email'] = trim((string) ($data['client_email'] ?? '')) ?: $patient->email;
+                }
             } else {
                 unset($data['patient_id']);
             }
@@ -220,7 +353,7 @@ class FrontendBookingController extends Controller
             }
 
             $data[$type . '_id'] = $resource->id;
-            $data['source']      = 'booking_form';
+            $data['source']      = $trustedPatientId ? 'patient_portal' : 'booking_form';
 
             $appointment = $this->bookingService->createAppointment($data, $resource);
 
@@ -320,7 +453,108 @@ class FrontendBookingController extends Controller
         }
     }
 
-    // ── 7. Check single slot availability (AJAX helper for booking form) ──
+    // ── 7. Record a booking attempt (failed slot lookup / booking) ─────────
+
+    public function recordAttempt(Request $request): JsonResponse
+    {
+        $validated = Validator::make($request->all(), [
+            'resource_type'       => 'nullable|string|in:doctor,consultant',
+            'resource_id'         => 'nullable|integer',
+            'service_id'          => 'nullable|integer',
+            'branch_id'           => 'nullable|integer',
+            'requested_date'      => 'nullable|date',
+            'requested_start_time' => 'nullable|string|max:10',
+            'requested_end_time'   => 'nullable|string|max:10',
+            'patient_name'        => 'nullable|string|max:255',
+            'patient_phone'       => 'nullable|string|max:50',
+            'patient_email'       => 'nullable|email|max:255',
+            'failure_reason'      => 'nullable|string|max:100',
+            'notes'               => 'nullable|string|max:2000',
+            'source'              => 'nullable|string|max:50',
+        ]);
+
+        if ($validated->fails()) {
+            return response()->json([
+                'status' => false,
+                'errors' => $validated->errors(),
+            ], 422);
+        }
+
+        $attempt = BookingAttempt::create($validated->validated());
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Booking attempt recorded.',
+            'data' => $attempt,
+        ], 201);
+    }
+
+    // ── 8. Get dates that have available slots for a resource ──────────────
+
+    public function availableDates(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'resource_type' => 'required|in:doctor,consultant',
+            'resource_id'   => 'required|integer',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        $type = $request->resource_type;
+        $resourceId = (int) $request->resource_id;
+
+        $minDays = 1;
+        $maxDays = 30;
+        $dates = [];
+        $today = Carbon::today();
+
+        for ($i = $minDays; $i <= $maxDays; $i++) {
+            $date = $today->copy()->addDays($i)->format('Y-m-d');
+            $dates[] = $date;
+        }
+
+        if ($type === 'doctor') {
+            $resource = Doctor::find($resourceId);
+            if (!$resource) {
+                return response()->json(['status' => false, 'message' => 'Resource not found'], 404);
+            }
+
+            $availableDates = [];
+            foreach ($dates as $date) {
+                $slots = $this->availabilityService->getAvailableSlots($resource, $date);
+                $hasAvailable = collect($slots)->contains(
+                    fn ($s) => ($s['available'] ?? true) === true
+                );
+                if ($hasAvailable) {
+                    $availableDates[] = $date;
+                }
+            }
+        } else {
+            // Consultants fall back to checking via availability service
+            $resource = Consultant::find($resourceId);
+            if (!$resource) {
+                return response()->json(['status' => false, 'message' => 'Resource not found'], 404);
+            }
+
+            $availableDates = [];
+            foreach ($dates as $date) {
+                $slots = $this->availabilityService->getAvailableSlots($resource, $date);
+                $hasAvailable = collect($slots)->contains(fn($s) => $s['available'] === true);
+                if ($hasAvailable) {
+                    $availableDates[] = $date;
+                }
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'data'   => $availableDates,
+        ]);
+    }
+
+    // ── 9. Check single slot availability (AJAX helper for booking form) ──
 
     public function checkSlot(Request $request): JsonResponse
     {

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Appointment;
 use App\Models\DoctorVacation;
+use App\Models\TimeSlot;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -11,8 +12,7 @@ class AvailabilityService
 {
     /**
      * Get available time slots for a resource on a specific date.
-     * Now excludes: doctor vacation days, partial vacation windows,
-     * and only blocks pending/confirmed appointments (not cancelled/rescheduled).
+     * Checks pre-generated time_slots first; falls back to dynamic generation.
      *
      * @param  mixed  $resource  Doctor or Consultant model instance
      * @param  string $date      Y-m-d format
@@ -20,21 +20,47 @@ class AvailabilityService
      */
     public function getAvailableSlots($resource, string $date): array
     {
-        $carbonDate = Carbon::parse($date);
-        $dayOfWeek  = $carbonDate->dayOfWeek; // 0=Sunday … 6=Saturday
+        // Only doctors have pre-generated time slots; consultants fall back to dynamic
+        if ($resource instanceof \App\Models\Doctor) {
+            $preGenerated = TimeSlot::where('doctor_id', $resource->id)
+                ->where('date', $date)
+                ->orderBy('start_time')
+                ->get();
 
-        // ── 1. Check if doctor is on vacation (full day) ──────────────────
+            if ($preGenerated->isNotEmpty()) {
+                return $preGenerated->map(function ($ts) {
+                    $isAvailable = $ts->status === 'available';
+                    return [
+                        'start_time' => date('H:i', strtotime($ts->start_time)),
+                        'end_time'   => date('H:i', strtotime($ts->end_time)),
+                        'available'  => $isAvailable,
+                        'blocked_by' => $isAvailable ? null : $ts->status,
+                    ];
+                })->toArray();
+            }
+        }
+
+        return $this->generateDynamicSlots($resource, $date);
+    }
+
+    /**
+     * Original dynamic slot generation — used when no pre-generated slots exist.
+     */
+    private function generateDynamicSlots($resource, string $date): array
+    {
+        $carbonDate = Carbon::parse($date);
+        $dayOfWeek  = $carbonDate->dayOfWeek;
+
         if ($this->isDoctorOnFullDayVacation($resource, $date)) {
             return [];
         }
 
-        // ── 2. Get schedule for this day of week ──────────────────────────
         $schedule = $resource->schedules()
             ->where('day_of_week', $dayOfWeek)
             ->first();
 
         if (!$schedule) {
-            return []; // Doctor doesn't work this day
+            return [];
         }
 
         $startTime = Carbon::parse($date . ' ' . Carbon::parse($schedule->start_time)->format('H:i'));
@@ -46,7 +72,6 @@ class AvailabilityService
             return [];
         }
 
-        // ── 3. Load existing booked appointments ──────────────────────────
         $foreignKey = $this->getForeignKey($resource);
 
         $booked = Appointment::where($foreignKey, $resource->id)
@@ -54,10 +79,8 @@ class AvailabilityService
             ->whereIn('status', ['pending', 'confirmed'])
             ->get();
 
-        // ── 4. Load partial vacation windows for this date ────────────────
         $partialVacations = $this->getPartialVacations($resource, $date);
 
-        // ── 5. Generate slots ─────────────────────────────────────────────
         $slots   = [];
         $current = $startTime->copy();
 
@@ -79,7 +102,7 @@ class AvailabilityService
                 'start_time' => $startStr,
                 'end_time'   => $endStr,
                 'available'  => $blockedBy === null,
-                'blocked_by' => $blockedBy, // null | 'booked' | 'vacation'
+                'blocked_by' => $blockedBy,
             ];
 
             $current->addMinutes($duration + $buffer);
@@ -92,14 +115,13 @@ class AvailabilityService
 
     private function isDoctorOnFullDayVacation($resource, string $date): bool
     {
-        // Only doctors have vacations; consultants don't
         if (!method_exists($resource, 'vacations')) {
             return false;
         }
 
         return DoctorVacation::where('doctor_id', $resource->id)
             ->where('vacation_date', $date)
-            ->whereNull('start_time') // full-day block has no time range
+            ->whereNull('start_time')
             ->exists();
     }
 
@@ -145,7 +167,6 @@ class AvailabilityService
                 $appt->date->format('Y-m-d') . ' ' . Carbon::parse($appt->end_time)->format('H:i')
             );
 
-            // Overlap: start A < end B && end A > start B
             if ($slotStart->lt($apptEnd) && $slotEnd->gt($apptStart)) {
                 return true;
             }
@@ -163,7 +184,6 @@ class AvailabilityService
 
     /**
      * Validate that a specific slot is still available.
-     * Used by BookingService before creating an appointment.
      */
     public function isSlotAvailable($resource, string $date, string $startTime, string $endTime): bool
     {

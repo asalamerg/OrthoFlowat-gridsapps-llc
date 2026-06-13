@@ -307,7 +307,7 @@ export default function Header({
                 <span>WhatsApp</span>
               </a>
               <Link
-                href={href("/booking")}
+                href={href(isLoggedIn ? "/patient-portal/book" : "/booking")}
                 className="inline-flex items-center gap-2 bg-primary hover:bg-primary-700 text-white font-semibold px-5 py-2.5 rounded-xl transition-colors shadow-primary text-sm"
               >
                 {t("bookNow")}
@@ -368,7 +368,7 @@ export default function Header({
                 </div>
                 <div className="mt-4 flex flex-col gap-3 pt-3 border-t border-gray-100">
                   <Link
-                    href={href("/booking")}
+                    href={href(isLoggedIn ? "/patient-portal/book" : "/booking")}
                     className="w-full text-center bg-primary text-white font-semibold px-5 py-3 rounded-xl"
                   >
                     {t("bookNow")}
@@ -418,7 +418,7 @@ export default function Header({
             <span className="text-[10px] mt-0.5">WhatsApp</span>
           </a>
           <Link
-            href={href("/booking")}
+            href={href(isLoggedIn ? "/patient-portal/book" : "/booking")}
             className="flex-1 flex flex-col items-center py-3 bg-primary text-white"
           >
             <span className="text-sm font-bold">{isRTL ? "احجز" : "BOOK"}</span>

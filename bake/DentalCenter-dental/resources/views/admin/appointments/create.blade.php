@@ -1,21 +1,19 @@
 @extends('layoutes.admin.mastar')
-@section('title','Create New appointment')
+@section('title', __('appointments.add_appointment'))
 @section('bredcrumb')
     <div class="page-title">
         <div class="row">
             <div class="col-12">
-                <h3>{{trans('appointments.plural')}}</h3>
+                <h3>{{ __('appointments.plural') }}</h3>
             </div>
             <div class="col-12">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item">{{trans('appointments.plural')}}</li>
-                    <li class="breadcrumb-item">{{trans('appointments.add_appointment')}}</li>
-                    {{--                    <li class="breadcrumb-item active">Default</li>--}}
+                    <li class="breadcrumb-item"><a href="{{ route('appointments.index') }}">{{ __('appointments.plural') }}</a></li>
+                    <li class="breadcrumb-item active">{{ __('appointments.add_appointment') }}</li>
                 </ol>
             </div>
         </div>
     </div>
-
 @stop
 @section('content')
 <div class="content-body">
@@ -26,11 +24,11 @@
                 <div class="card">
                     <div class="card-header d-sm-flex d-block">
                         <div class="ms-auto mb-sm-0 mb-3">
-                            <h4 class="card-title mb-2"> {{trans('lang.add_new')}} </h4>
+                            <h4 class="card-title mb-2"> {{ __('lang.add_new') }} </h4>
                         </div>
                     </div>
-                    <div class="card-body ">
-                        {!! Form::open(['route' => 'appointments.store', 'files' => true]) !!}
+                    <div class="card-body">
+                        {!! Form::open(['route' => 'appointments.store']) !!}
 
                          @include('admin.appointments.fields')
 
@@ -41,6 +39,4 @@
         </div>
     </div>
 </div>
-
-
 @stop

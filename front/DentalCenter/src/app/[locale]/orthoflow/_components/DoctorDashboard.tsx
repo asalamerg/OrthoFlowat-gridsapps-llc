@@ -13,8 +13,7 @@ import {
   Loader2,
   Users,
 } from "lucide-react";
-import { getOrthoFlowClinical } from "@/lib/api";
-import type { OrthoFlowClinicalOverview } from "@/lib/api";
+import { fetchOrthoFlowClinical } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const KPI_ICONS = [Users, Activity, ImageIcon, Users] as const;
@@ -26,23 +25,18 @@ export default function DoctorDashboard() {
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["orthoflow-clinical"],
-    queryFn: async () => {
-      const r = await getOrthoFlowClinical();
-      const body = r.data as Record<string, unknown>;
-      const payload = (body?.data ?? body) as OrthoFlowClinicalOverview | undefined;
-      if (payload && Array.isArray(payload.kpis)) {
-        return payload;
-      }
-      return null;
-    },
+    queryFn: () => fetchOrthoFlowClinical(),
   });
 
-  const kpis = data?.kpis ?? [];
-  const bars = data?.bars ?? [];
-  const aiItems = data?.ai_suggestions ?? [];
-  const schedule = data?.today_schedule ?? [];
-  const activeCases = data?.active_cases ?? [];
-  const imagingQueue = data?.imaging_queue ?? [];
+  const clinical = data?.payload;
+  const isDemo = data?.isDemo ?? false;
+
+  const kpis = clinical?.kpis ?? [];
+  const bars = clinical?.bars ?? [];
+  const aiItems = clinical?.ai_suggestions ?? [];
+  const schedule = clinical?.today_schedule ?? [];
+  const activeCases = clinical?.active_cases ?? [];
+  const imagingQueue = clinical?.imaging_queue ?? [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12 md:px-6">
@@ -50,6 +44,18 @@ export default function DoctorDashboard() {
         <h1 className="text-3xl font-bold tracking-tight text-ortho-slate md:text-4xl">{t("title")}</h1>
         <p className="mt-2 max-w-2xl text-sm text-ortho-slate/60 md:text-base">{t("subtitle")}</p>
       </div>
+
+      {isDemo && !isLoading && (
+        <div
+          className={cn(
+            "mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950",
+            isRTL && "text-right",
+          )}
+        >
+          <p className="font-semibold">{t("demoBannerTitle")}</p>
+          <p className="mt-1 text-xs opacity-90">{t("demoBannerBody")}</p>
+        </div>
+      )}
 
       {isLoading && (
         <div className="flex justify-center py-20">

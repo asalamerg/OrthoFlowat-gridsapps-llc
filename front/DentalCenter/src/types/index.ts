@@ -56,7 +56,7 @@ export interface Doctor {
 export interface TimeSlot {
   start_time: string;  // "09:00"
   end_time:   string;  // "09:45"
-  available:  boolean;
+  available?: boolean;
   blocked_by?: 'booked' | 'vacation';
 }
 
@@ -210,6 +210,14 @@ export interface Patient {
   total_points: number;
   gender?:      'male' | 'female';
   birth_date?:  string;
+  status?:      'pending' | 'active' | 'rejected';
+  activated_at?: string;
+}
+
+// ── Activation ────────────────────────────────────────────────────────────
+export interface ActivationResponse {
+  activated: boolean;
+  message:   string;
 }
 
 // ── Booking form state ────────────────────────────────────────────────────
@@ -225,6 +233,22 @@ export interface BookingFormData {
   client_phone:   string;
   client_email?:  string;
   notes?:         string;
+}
+
+export interface BookingAttemptPayload {
+  resource_type?: 'doctor' | 'consultant';
+  resource_id?: number;
+  service_id?: number;
+  branch_id?: number;
+  requested_date?: string;
+  requested_start_time?: string;
+  requested_end_time?: string;
+  patient_name?: string;
+  patient_phone?: string;
+  patient_email?: string;
+  failure_reason?: 'no_slots' | 'slot_taken' | 'error';
+  notes?: string;
+  source?: string;
 }
 
 export interface BookingConfirmation {

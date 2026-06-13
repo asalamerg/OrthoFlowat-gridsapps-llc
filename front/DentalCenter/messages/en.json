@@ -145,7 +145,17 @@
     "phone": "Phone Number",
     "email": "Email (optional)",
     "createAccount": "Create Account",
-    "haveAccount": "Already have an account?"
+    "haveAccount": "Already have an account?",
+    "activationSuccess": "Account activated successfully!",
+    "activationFailed": "Activation failed. The link may be invalid or expired.",
+    "activationSent": "Activation link sent!",
+    "activationPending": "Your account is pending activation. Check your email.",
+    "activationLinkSent": "We've sent an activation link to {email}",
+    "resendActivation": "Resend Activation Link",
+    "checkEmail": "Check your email inbox",
+    "findActivationEmail": "Find the activation email from us",
+    "clickActivationLink": "Click the activation link",
+    "loginAfterActivation": "Log in to your account"
   },
   "common": {
     "loading": "Loading...",
@@ -162,7 +172,8 @@
     "readMore": "Read More",
     "currency": "ILS",
     "minutes": "min",
-    "from": "From"
+    "from": "From",
+    "logout": "Logout"
   },
   "contact": {
     "title": "Contact Us",
@@ -310,6 +321,10 @@
       "noBranches": "No branches are configured yet. Add branches in the admin panel.",
       "noDoctors": "No bookable doctors for this service. Try another treatment or update doctor schedules.",
       "noSlots": "No open slots on this day for this doctor. Pick another date.",
+      "noAvailableDates": "No available dates for this doctor in the next few weeks. Try another doctor or treatment.",
+      "loginRequired": "Please log in to your patient portal to complete this booking.",
+      "loginPromptBooking": "Sign in to confirm your appointment — required on this server.",
+      "loginCtaBooking": "Log in to book",
       "availabilityError": "Could not load time slots (check the date and API). If this persists, run the OrthoFlow demo seeder so doctors have weekly schedules.",
       "slotTaken": "That slot was just taken. Please choose another time.",
       "calendarMonth": "May 2026",
@@ -340,7 +355,9 @@
       "retry": "Retry",
       "noCases": "No upcoming cases in the schedule window.",
       "noImaging": "No service-linked visits in the imaging queue.",
-      "noSchedule": "No appointments on today’s calendar yet."
+      "noSchedule": "No appointments on today’s calendar yet.",
+      "demoBannerTitle": "Demo data — OrthoFlow API not deployed on server",
+      "demoBannerBody": "Deploy routes/orthoflow_routes.php on dental.gridsapps.com, then run: php artisan route:clear && php artisan config:clear"
     },
     "timeline": {
       "consultation": "Consultation",
